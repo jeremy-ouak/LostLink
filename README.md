@@ -1,1 +1,2 @@
+[![Board Status](https://dev.azure.com/jouaknin/b9d0577d-9019-435a-b2df-77c42f37cf28/3427ec50-d5ff-4683-9da2-6426baa565e7/_apis/work/boardbadge/29e27737-1c72-4a2e-b1a4-68778fb20678)](https://dev.azure.com/jouaknin/b9d0577d-9019-435a-b2df-77c42f37cf28/_boards/board/t/3427ec50-d5ff-4683-9da2-6426baa565e7/Microsoft.RequirementCategory)
 # LostLink
