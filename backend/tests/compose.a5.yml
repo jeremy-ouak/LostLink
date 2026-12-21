@@ -1,0 +1,10 @@
+# Run from the repository root with Docker Desktop.
+# docker compose -p lostlink-a5 -f backend/tests/compose.a5.yml run --rm --build -T check
+services:
+  check:
+    build:
+      context: ..
+    network_mode: none
+    volumes:
+      - .:/app/tests:ro
+    command: ["python", "-B", "-m", "unittest", "discover", "-s", "tests", "-p", "test_registration*.py", "-v"]
