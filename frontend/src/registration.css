@@ -1,0 +1,160 @@
+/* Shared with the existing public demo and the authenticated home. */
+.account-nav, .account-label, .account-link {
+  display: flex; align-items: center; gap: 8px;
+}
+.account-nav { gap: 22px; }
+.account-label, .account-link {
+  font-weight: 620; font-size: 15px; color: var(--teal);
+}
+.account-link { min-height: 44px; text-decoration: none; }
+.account-link:hover, .signup-edit:hover { text-decoration: underline; }
+.account-link:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.account-page {
+  min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column;
+  background: #f4f8f8;
+}
+.account-page .wrap { width: min(1032px, calc(100% - 80px)); }
+.account-stage {
+  flex: 1; display: grid; place-items: center;
+  padding: 40px 40px 56px;
+}
+.account-card {
+  display: grid; grid-template-columns: 1.08fr 1fr;
+  width: min(1032px, 100%); min-height: 594px; min-width: 0;
+  border: 1px solid #dae8e7; border-radius: 28px; overflow: hidden;
+  background: white; box-shadow: 0 18px 52px #17463f0d, 0 3px 8px #17463f04;
+}
+.account-content {
+  display: grid; align-items: center; padding: 42px clamp(36px, 5vw, 65px);
+  min-width: 0;
+}
+.account-art {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: linear-gradient(#dff6ee 3%, #c5eee5 46%, #f7eed0 88%);
+}
+.account-art p {
+  text-align: center; position: relative; padding-top: 47px;
+  font-size: clamp(34px, 3.45vw, 44px); font-weight: 815;
+  line-height: 1.12; letter-spacing: -1.2px; color: #153b48;
+}
+.account-art p span { color: #087569; position: relative; }
+.account-art p span::after {
+  position: absolute; content: ""; width: 105%; height: 12px;
+  left: -3%; bottom: -10px; border-top: 5px solid #f5b548;
+  border-radius: 50%; transform: rotate(-3deg);
+}
+.account-art picture {
+  position: absolute; bottom: 0; left: 0; width: 100%; z-index: -1;
+}
+.account-art img { width: 100%; display: block; }
+.account-content h1 {
+  font-size: clamp(32px, 3vw, 38px); font-weight: 810; max-width: none;
+  letter-spacing: -.9px;
+}
+.signup-lead, .signup-feedback p { color: #536c79; font-size: 17px; line-height: 1.55; }
+.signup-lead { margin: 7px 0 26px; }
+.signup-form, .signup-feedback { min-width: 0; }
+.signup-field + .signup-field { margin-top: 17px; }
+.signup-field label { display: block; font-size: 16px; font-weight: 670; margin-bottom: 6px; }
+.signup-field label span { font-size: 14px; font-weight: 420; color: var(--muted); }
+.signup-control {
+  display: flex; align-items: center; color: #65808a; min-height: 50px;
+  border: 1px solid #b7cbd0; border-radius: 12px; padding-inline-start: 14px;
+  transition: border-color .14s, box-shadow .14s;
+}
+.signup-control:focus-within {
+  color: var(--teal); border-color: #08786f; box-shadow: 0 0 0 3px #08786f20;
+}
+.signup-control[data-invalid="true"] { border-color: #ba4237; color: #aa392c; }
+.signup-control[data-invalid="true"]:focus-within { box-shadow: 0 0 0 3px #ba423726; }
+.signup-control input {
+  padding: 10px 11px; margin: 0; min-width: 0; width: 100%; height: 48px;
+  background: transparent; color: #15344a; outline: none; border: 0;
+  font: inherit; font-size: 16px; text-align: right;
+}
+.signup-control input::placeholder { color: #70828d; opacity: 1; }
+.signup-control input:read-only { color: #5a717d; }
+.reveal {
+  display: grid; place-items: center; width: 45px; height: 44px; flex: none;
+  margin-inline-end: 3px; border-radius: 9px; color: #506c78;
+}
+.reveal:focus-visible { outline-offset: -2px; }
+.reveal:hover { background: #eef7f5; color: var(--teal); }
+.field-hint, .field-error {
+  margin-top: 5px; line-height: 1.4; font-size: 14px; color: var(--muted);
+}
+.field-error, .signup-error { color: #a02b24; }
+.signup-error, .signup-feedback .signup-error {
+  margin-top: 15px; padding: 10px 12px; border-radius: 9px;
+  background: #fff1ec; display: flex; align-items: center; gap: 9px;
+  color: #902f23; font-size: 15px; line-height: 1.5;
+}
+.signup-submit {
+  background: #087568; border-radius: 12px; color: white; min-height: 52px;
+  display: flex; width: 100%; margin-top: 23px; gap: 10px; align-items: center;
+  justify-content: center; font-weight: 670; font-size: 18px;
+  transition: background .15s, transform .15s;
+}
+.signup-submit:hover:not(:disabled) { background: #065f55; }
+.signup-submit:active:not(:disabled) { transform: translateY(1px); }
+.signup-submit:disabled { cursor: wait; background: #4c716e; }
+.signup-foot, .signup-progress {
+  color: #506977; font-size: 14px; display: flex; align-items: center;
+  justify-content: center; gap: 7px; margin-top: 14px; line-height: 1.5;
+}
+.signup-foot svg { color: var(--teal); }
+.signup-progress { font-size: 17px; }
+.signup-symbol {
+  width: 64px; height: 64px; border-radius: 20px;
+  background: #e0f5ee; color: var(--teal); display: grid; place-items: center;
+  margin-bottom: 22px;
+}
+.signup-feedback h1:focus { outline: none; }
+.signup-feedback p { margin-top: 14px; }
+.signup-edit {
+  display: block; min-height: 44px; color: var(--teal); font-weight: 600;
+  margin: 9px auto 0;
+}
+@keyframes turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  .turn { animation: turn .95s linear infinite; }
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+  .account-page .wrap { width: calc(100% - 44px); }
+  .account-stage { padding-inline: 22px; }
+  .account-card { grid-template-columns: 1.15fr 1fr; }
+  .account-content { padding-inline: 32px; }
+  .account-art p { padding-top: 68px; font-size: 37px; }
+  .account-art picture { width: 119%; left: -9%; }
+}
+@media (max-width: 760px) {
+  .account-page .wrap { width: calc(100% - 32px); }
+  .account-stage { display: flex; justify-content: center; align-items: flex-start; padding: 18px 14px 28px; }
+  .account-card { display: flex; flex-direction: column; max-width: 505px; min-height: 0; border-radius: 21px; }
+  .account-art {
+    order: -1; display: flex; min-height: 111px; align-items: center;
+    justify-content: space-between; padding-inline: 7% 4%; background: #ddf5ee;
+  }
+  .account-art p { padding: 0 0 6px; font-size: clamp(21px, 6.3vw, 28px); letter-spacing: -.5px; }
+  .account-art p span::after { height: 7px; bottom: -6px; border-width: 3px; }
+  .account-art picture { position: static; width: 54%; }
+  .account-content { padding: 23px clamp(18px, 6vw, 34px) 24px; }
+  .account-content h1 { font-size: 29px; }
+  .signup-lead { margin: 5px 0 19px; font-size: 16px; }
+  .signup-field + .signup-field { margin-top: 13px; }
+  .signup-submit { margin-top: 18px; }
+  .signup-foot { font-size: 13px; align-items: flex-start; margin-top: 12px; }
+  .signup-foot svg { margin-top: 1px; }
+  .account-nav { gap: 12px; }
+}
+@media (max-width: 520px) {
+  .account-nav .help { font-size: 0; gap: 0; min-width: 30px; justify-content: center; }
+  .account-nav .help svg { width: 21px; height: 21px; }
+  .account-nav { gap: 8px; }
+  .account-label { font-size: 14px; gap: 5px; }
+  .account-link { gap: 5px; font-size: 14px; }
+}
+@media (max-width: 355px) {
+  .account-art { min-height: 96px; }
+  .account-stage { padding: 12px 9px 22px; }
+}
