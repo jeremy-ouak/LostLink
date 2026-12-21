@@ -1,20 +1,19 @@
-"""US01 – email registration and its confirmation callback."""
+"""LostLink auth routes. Registration and login share one server-side session store."""
 
 from base64 import urlsafe_b64encode
 from hashlib import sha256
 from urllib.parse import urlsplit
-from uuid import UUID
 
 import httpx
-from email_validator import EmailNotValidError, validate_email
 from fastapi import APIRouter, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.routing import APIRoute
-from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
+from pydantic import Field, SecretStr
 from starlette.exceptions import HTTPException
 
 from auth_state import Session, Signup, TemporaryStore
+from login import Credentials, DENIED, Grant, password_login, read_grant, valid_id
 
 SITE = "http://localhost:5173"
 ALLOWED_ORIGINS = {SITE, "http://localhost:8000"}  # Vite and local Swagger UI
@@ -48,22 +47,9 @@ ERRORS = {
 }
 
 
-class Register(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-
-    email: str = Field(json_schema_extra={"format": "email"})
+class Register(Credentials):
     password: SecretStr = Field(min_length=8)
     display_name: str = ""
-
-    @field_validator("email")
-    @classmethod
-    def valid_email(cls, value: str) -> str:
-        try:
-            return validate_email(
-                value.strip(), check_deliverability=False
-            ).normalized.lower()
-        except EmailNotValidError:
-            raise ValueError("Invalid email") from None
 
 
 def error(status: int) -> JSONResponse:
@@ -80,6 +66,9 @@ class AuthRoute(APIRoute):
 
     def get_route_handler(self):
         handler = super().get_route_handler()
+        field_errors = FIELD_ERRORS
+        if self.operation_id == "login":
+            field_errors = {"email": FIELD_ERRORS["email"], "password": "יש להזין סיסמה."}
 
         async def protected(request: Request):
             media_type = request.headers.get("content-type", "").partition(";")[0]
@@ -106,21 +95,14 @@ class AuthRoute(APIRoute):
                 fields = {}
                 for item in exc.errors():
                     name = item["loc"][-1]
-                    if name in FIELD_ERRORS:
-                        fields[name] = FIELD_ERRORS[name]
+                    if name in field_errors:
+                        fields[name] = field_errors[name]
                 response = invalid(fields or {"email": "יש לבדוק את שדות הבקשה."})
             response.headers["Cache-Control"] = "no-store"
             response.headers["Referrer-Policy"] = "no-referrer"
             return response
 
         return protected
-
-
-def valid_id(value) -> bool:
-    try:
-        return isinstance(value, str) and bool(UUID(value).int)
-    except ValueError:
-        return False
 
 
 def registration_error(status: int, data: dict) -> JSONResponse | None:
@@ -152,7 +134,7 @@ def registration_error(status: int, data: dict) -> JSONResponse | None:
 
 
 def create_registration_router(supabase_url: str, publishable_key: str) -> APIRouter:
-    router = APIRouter(prefix="/api/auth", tags=["US01"], route_class=AuthRoute)
+    router = APIRouter(prefix="/api/auth", route_class=AuthRoute)
     signups = TemporaryStore[Signup]()
     sessions = TemporaryStore[Session]()
 
@@ -179,8 +161,56 @@ def create_registration_router(supabase_url: str, publishable_key: str) -> APIRo
             pass
         return 503, {}
 
+    def identity(session: Session) -> dict:
+        return {"authenticated": True, "user": {"id": session.user_id}}
+
+    def issue_session(request: Request, grant: Grant, response):
+        ttl = min(grant.ttl, MAX_AGE)
+        session_id = sessions.put(grant.session, ttl)
+        if not session_id:
+            return error(503)
+        # Replace an existing session only after the new one is stored.
+        sessions.get(request.cookies.get("ll_session"), consume=True)
+        if pending := request.cookies.get("ll_signup"):
+            signups.get(pending, consume=True)
+            response.delete_cookie("ll_signup", **COOKIE)
+        response.set_cookie("ll_session", session_id, max_age=ttl, **COOKIE)
+        return response
+
+    @router.post(
+        "/login",
+        tags=["US02"],
+        operation_id="login",
+        responses={
+            200: {
+                "description": "Signed in. The session cookie is HttpOnly.",
+                "content": {"application/json": {"example": {
+                    "authenticated": True,
+                    "user": {"id": "00000000-0000-4000-8000-000000000001"},
+                }}},
+            },
+            401: {
+                "description": "Sign-in refused",
+                "content": {"application/json": {"example": DENIED}},
+            },
+            403: {"description": "Origin refused"},
+            422: {"description": "Invalid fields"},
+            429: {"description": "Wait before trying again"},
+            503: {"description": "Authentication service unavailable"},
+        },
+    )
+    def login(form: Credentials, request: Request):
+        """Sign in with a confirmed email address and password."""
+        status, grant = password_login(form, auth_post)
+        if status == 401:
+            return JSONResponse(DENIED, status_code=401)
+        if grant is None:
+            return error(status)
+        return issue_session(request, grant, JSONResponse(identity(grant.session)))
+
     @router.post(
         "/register",
+        tags=["US01"],
         status_code=202,
         operation_id="register",
         responses={
@@ -241,6 +271,7 @@ def create_registration_router(supabase_url: str, publishable_key: str) -> APIRo
 
     @router.get(
         "/callback",
+        tags=["US01"],
         operation_id="confirmEmail",
         status_code=303,
         response_class=RedirectResponse,
@@ -261,48 +292,29 @@ def create_registration_router(supabase_url: str, publishable_key: str) -> APIRo
         )
         if status in (400, 401, 403, 404, 422):
             return back
-        user = data.get("user")
-        token, ttl = data.get("access_token"), data.get("expires_in")
-        if (
-            status != 200
-            or not isinstance(user, dict)
-            or not valid_id(user.get("id"))
-            or not isinstance(token, str)
-            or not token
-            or type(ttl) is not int
-            or ttl <= 0
-        ):
+        if status != 200:
             return error(503)
-        email = user.get("email")
-        if (
-            not user.get("email_confirmed_at")
-            or not isinstance(email, str)
-            or email.lower() != pending.email
-        ):
-            return back
+        try:
+            grant = read_grant(data, pending.email)
+        except ValueError:
+            return error(503)
 
-        # Consuming the pending record once also prevents concurrent callback replays.
-        if not signups.get(handle, consume=True):
+        # Only one callback can consume this pending confirmation.
+        if not grant or not signups.get(handle, consume=True):
             return back
-        ttl = min(ttl, MAX_AGE)
-        session_id = sessions.put(Session(user["id"], token), ttl)
-        if not session_id:
-            return error(503)
-        sessions.get(request.cookies.get("ll_session"), consume=True)
-        back.delete_cookie("ll_signup", **COOKIE)
-        back.set_cookie("ll_session", session_id, max_age=ttl, **COOKIE)
-        return back
+        return issue_session(request, grant, back)
 
     @router.get(
         "/session",
+        tags=["US01", "US02"],
         operation_id="getSession",
         responses={401: {"description": "No active session"}},
     )
     def get_session(request: Request):
-        """Read only the identity established by the confirmation callback."""
+        """Read only the identity established by confirmation or password sign-in."""
         session = sessions.get(request.cookies.get("ll_session"))
         if session is None:
             return error(401)
-        return {"authenticated": True, "user": {"id": session.user_id}}
+        return identity(session)
 
     return router
