@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  Backpack, Check, CircleAlert, CircleHelp, CircleUserRound, Headphones, Info, KeyRound,
+  Backpack, Check, CircleAlert, CircleHelp, CircleUserRound, Headphones, Info, KeyRound, LogOut,
   Package, PackageCheck, RefreshCw, RotateCcw, Search, Tag, X
 } from "lucide-react";
 import { loadOptions, paths } from "./api.js";
@@ -100,7 +100,7 @@ function Options({ source, group, value, onChange, disabled = false }) {
   );
 }
 
-function Home({ personal = false }) {
+function Home({ personal = false, onLogout }) {
   const types = useOptions(paths.types);
   const categories = useOptions(paths.categories);
   const [type, setType] = useState(null);
@@ -128,6 +128,11 @@ function Home({ personal = false }) {
             <a className="account-link" href="/">הרשמה</a>
           </>}
           <Help />
+          {personal && <button className="account-logout" type="button"
+            aria-label="יציאה מהחשבון" title="יציאה מהחשבון" onClick={onLogout}>
+            <LogOut size={18} aria-hidden="true" />
+            <span>יציאה</span>
+          </button>}
         </div>
       </div>
     </header>
@@ -177,5 +182,5 @@ function Home({ personal = false }) {
 createRoot(document.getElementById("root")).render(
   window.location.pathname === "/demo"
     ? <Home />
-    : <AccountGate><Home personal /></AccountGate>
+    : <AccountGate>{signOut => <Home personal onLogout={signOut} />}</AccountGate>
 );

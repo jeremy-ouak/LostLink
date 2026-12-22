@@ -194,3 +194,28 @@
 @media (min-width: 761px) and (max-height: 790px) {
   .account-stage { padding-block: 20px 26px; }
 }
+
+.account-logout {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 42px; padding: 7px 15px; border: 1px solid #bdd8d5;
+  color: var(--teal); background: #f7fcfb; border-radius: 11px; font-size: 15px;
+  font-weight: 660; flex: none;
+}
+.account-logout svg { transform: scaleX(-1); }
+.account-logout:hover { background: #e4f4ee; border-color: var(--teal); }
+@media (max-width: 720px) {
+  .account-nav:has(.account-logout) { gap: 11px; }
+  .account-logout { padding-inline: 10px; }
+}
+@media (max-width: 435px) {
+  .account-nav:has(.account-logout) { gap: 6px; }
+  .account-label svg, .account-logout svg { display: none; }
+  .account-logout { font-size: 14px; padding-inline: 9px; }
+}
+@media (max-width: 680px) {
+  .topbar:has(.account-logout) .tagline { display: none; }
+}
+@media (max-width: 355px) {
+  .topbar:has(.account-logout) .brand { font-size: 20px; }
+  .topbar:has(.account-logout) .brand img { width: 27px; }
+}

@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import useLogout from "./useLogout.js";
 import { ArrowLeft, CircleAlert, LoaderCircle, MailOpen, RefreshCw } from "lucide-react";
 import logo from "./link.svg";
 import illustration from "./journey.svg";
@@ -8,7 +10,7 @@ import LoginForm from "./LoginForm.jsx";
 import { verifySession } from "./authApi.js";
 import "./registration.css";
 
-function AccountLayout({ children }) {
+function AccountLayout({ children, leaving = false }) {
   return <div className="account-page">
     <header>
       <div className="wrap topbar">
@@ -18,9 +20,9 @@ function AccountLayout({ children }) {
           </div>
           <span className="tagline">אבדות ומציאות</span>
         </div>
-        <a className="account-link" href="/demo">
+        {!leaving && <a className="account-link" href="/demo">
           לצפייה בהדגמה <ArrowLeft size={17} aria-hidden="true" />
-        </a>
+        </a>}
       </div>
     </header>
     <main className="account-stage" data-screen="S01">
@@ -56,7 +58,7 @@ function Confirmation({ checking, retry, edit, notice }) {
 }
 
 // A3 redirects to "/" after its callback. Only GET /session may open S02.
-export default function AccountGate({ children }) {
+function SessionGate({ children }) {
   const [session, setSession] = useState("loading");
   const [signingIn, setSigningIn] = useState(() => ["/login", "/login/"].includes(window.location.pathname));
   const expectedId = useRef(null);
@@ -107,8 +109,18 @@ export default function AccountGate({ children }) {
         check();
       }
     };
+    const freeze = event => {
+      // Never restore a snapshot of private data before the next server check.
+      if (event.persisted) {
+        request.current?.abort();
+        request.current = null;
+        flushSync(() => setSession("loading"));
+      }
+    };
+    window.addEventListener("pagehide", freeze);
     window.addEventListener("pageshow", restored);
     return () => {
+      window.removeEventListener("pagehide", freeze);
       window.removeEventListener("pageshow", restored);
       request.current?.abort();
       request.current = null;
@@ -161,4 +173,27 @@ export default function AccountGate({ children }) {
     }} />;
   }
   return <AccountLayout>{content()}</AccountLayout>;
+}
+
+// Outermost gate: signing out removes the home, its state and pending checks at once.
+export default function AccountGate({ children }) {
+  const { phase, signOut } = useLogout();
+
+  useEffect(() => {
+    if (phase !== "ready") document.title = "יציאה מהחשבון | LostLink";
+  }, [phase]);
+
+  if (phase === "ready") return <SessionGate>{children(signOut)}</SessionGate>;
+  return <AccountLayout leaving>
+    {phase === "leaving" ? <p className="signup-progress" role="status">
+      <LoaderCircle className="turn" size={23} aria-hidden="true" /> יוצאים מהחשבון…
+    </p> : <div className="signup-feedback" role="alert">
+      <span className="signup-symbol"><CircleAlert size={32} aria-hidden="true" /></span>
+      <h1>היציאה טרם אושרה</h1>
+      <p>המידע האישי מוסתר. בדקו את החיבור לאינטרנט ונסו שוב כדי להשלים את היציאה.</p>
+      <button type="button" className="signup-submit" onClick={signOut}>
+        ניסיון חוזר <RefreshCw size={18} aria-hidden="true" />
+      </button>
+    </div>}
+  </AccountLayout>;
 }
