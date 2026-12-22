@@ -1,0 +1,44 @@
+@startuml
+title LostLink · UC05 · Déclarer une trouvaille
+|Trouveur|
+start
+:Choisir « trouvé » et une catégorie;
+:Ajouter description ou photo, date et lieu;
+:Saisir des indices privés si disponibles;
+|Serveur|
+if (Session B2 valide ?) then (oui)
+ :Identifier le compte côté serveur;
+else (non)
+ :Demander la connexion;
+ stop
+endif
+if (Contenu, date et lieu valides ?) then (oui)
+ if (Photo jointe ?) then (oui)
+  if (Transfert et décodage réussis ?) then (oui)
+   :Réencoder et retirer les métadonnées;
+  else (non)
+   :Expliquer l’erreur sans publier;
+   stop
+  endif
+ endif
+else (non)
+ :Indiquer le champ à corriger;
+ stop
+endif
+|Base|
+:Enregistrer en une transaction la fiche, la photo privée
+éventuelle, les indices séparés et une demande en attente;
+if (Écriture confirmée ?) then (oui)
+ :Confirmer sans original ni indice;
+else (non)
+ :Annuler la transaction;
+ stop
+endif
+|Trouveur|
+if (Indices absents ?) then (oui)
+ :Afficher le rappel de complément;
+ :Ajouter les indices plus tard avant vérification;
+endif
+:Consulter sa fiche et le statut du rapprochement;
+stop
+@enduml
