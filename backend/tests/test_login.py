@@ -8,6 +8,7 @@ from fastapi import FastAPI
 
 from login import Credentials
 from registration import create_registration_router
+from session_access import SessionAccess
 
 BASE = "http://localhost:5173"
 PROVIDER = "https://provider.example.invalid"
@@ -38,11 +39,14 @@ REFUSAL = {
 class LoginTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.app = FastAPI()
-        self.app.include_router(create_registration_router(PROVIDER, "offline-key"))
+        self.app.include_router(create_registration_router(SessionAccess(PROVIDER, "offline-key")))
         self.enterContext(patch(
             "httpx.Client.send", side_effect=AssertionError("Unexpected network call")
         ))
         self.post = self.enterContext(patch("registration.httpx.post"))
+        self.enterContext(patch(
+            "session_access.httpx.get", return_value=httpx.Response(200, json=USER)
+        ))
         self.post.return_value = httpx.Response(200, json=TOKEN)
         self.client = await self.browser()
 
@@ -220,7 +224,7 @@ class LoginTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_unconfigured_provider_or_full_session_store(self):
         app = FastAPI()
-        app.include_router(create_registration_router("http://insecure.invalid", ""))
+        app.include_router(create_registration_router(SessionAccess("http://insecure.invalid", "")))
         browser = await self.browser(app)
         self.assertEqual((await browser.post(LOGIN, json=FORM)).status_code, 503)
         self.post.assert_not_called()

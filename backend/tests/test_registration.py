@@ -37,11 +37,13 @@ EXCHANGE = {
 class RegistrationTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.client = httpx.AsyncClient(
-            transport=httpx.ASGITransport(app=app), base_url="http://localhost:5173"
+            transport=httpx.ASGITransport(app=app), base_url="http://localhost:5173",
+            headers={"Origin": "http://localhost:5173"},
         )
         self.addAsyncCleanup(self.client.aclose)
         self.post = self.enterContext(patch("registration.httpx.post"))
         self.get = self.enterContext(patch("main.httpx.get"))
+        self.get.return_value = httpx.Response(200, json=CONFIRMED)
         self.post.return_value = httpx.Response(
             200, json={"id": USER_ID, "email": EMAIL}
         )

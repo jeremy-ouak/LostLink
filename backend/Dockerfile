@@ -4,7 +4,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY main.py registration.py login.py auth_state.py ./
+COPY main.py registration.py login.py auth_state.py session_access.py ./
 COPY tests/test_registration.py tests/test_registration_flow.py tests/test_login.py ./tests/
-COPY tests/check_login.py ./tests/
+COPY tests/check_login.py tests/check_session.py tests/test_session.py ./tests/
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]

@@ -4,13 +4,16 @@ import httpx
 from fastapi import FastAPI, HTTPException
 
 from registration import create_registration_router
+from session_access import SessionAccess
 
 app = FastAPI(title="LostLink")
 
 supabase_url = os.environ["SUPABASE_URL"].rstrip("/")
 publishable_key = os.environ["SUPABASE_PUBLISHABLE_KEY"]
 
-app.include_router(create_registration_router(supabase_url, publishable_key))
+# Pass this same instance to every router that handles private data.
+access = SessionAccess(supabase_url, publishable_key)
+app.include_router(create_registration_router(access))
 
 
 def read_labels(table: str, columns: str):

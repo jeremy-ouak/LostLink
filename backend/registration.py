@@ -12,19 +12,13 @@ from fastapi.routing import APIRoute
 from pydantic import Field, SecretStr
 from starlette.exceptions import HTTPException
 
-from auth_state import Session, Signup, TemporaryStore
+from auth_state import Signup, TemporaryStore
 from login import Credentials, DENIED, Grant, password_login, read_grant, valid_id
+from session_access import (
+    MAX_AGE, SITE, SessionAccess, cookie_options, current_user_id, error, no_store, trusted_source,
+)
 
-SITE = "http://localhost:5173"
-ALLOWED_ORIGINS = {SITE, "http://localhost:8000"}  # Vite and local Swagger UI
 CALLBACK = SITE + "/api/auth/callback"
-COOKIE = {
-    "httponly": True,
-    "samesite": "lax",
-    "path": "/api",
-    "secure": SITE.startswith("https://"),
-}
-MAX_AGE = 3600
 
 PENDING = {
     "status": "check_email_or_sign_in",
@@ -36,25 +30,11 @@ FIELD_ERRORS = {
     "password": "יש להזין לפחות 8 תווים.",
     "display_name": "יש להזין שם לתצוגה כטקסט.",
 }
-ERRORS = {
-    401: ("not_authenticated", "יש להיכנס לחשבון כדי להמשיך."),
-    403: ("forbidden", "הבקשה אינה מורשית."),
-    429: ("too_many_requests", "בוצעו יותר מדי ניסיונות. נסו שוב מאוחר יותר."),
-    503: (
-        "temporarily_unavailable",
-        "שירות האימות אינו זמין כרגע. נסו שוב מאוחר יותר.",
-    ),
-}
 
 
 class Register(Credentials):
     password: SecretStr = Field(min_length=8)
     display_name: str = ""
-
-
-def error(status: int) -> JSONResponse:
-    code, message = ERRORS[status]
-    return JSONResponse({"code": code, "message": message}, status_code=status)
 
 
 def invalid(fields: dict[str, str]) -> JSONResponse:
@@ -72,12 +52,9 @@ class AuthRoute(APIRoute):
 
         async def protected(request: Request):
             media_type = request.headers.get("content-type", "").partition(";")[0]
-            origin = request.headers.get("origin")
             try:
-                if request.method == "POST" and (
-                    (origin is not None and origin not in ALLOWED_ORIGINS)
-                    or request.headers.get("sec-fetch-site") == "cross-site"
-                ):
+                # The PKCE callback is an email navigation, never an authenticated write.
+                if request.method not in ("GET", "HEAD") and not trusted_source(request):
                     response = error(403)
                 elif (
                     request.method == "POST"
@@ -98,9 +75,7 @@ class AuthRoute(APIRoute):
                     if name in field_errors:
                         fields[name] = field_errors[name]
                 response = invalid(fields or {"email": "יש לבדוק את שדות הבקשה."})
-            response.headers["Cache-Control"] = "no-store"
-            response.headers["Referrer-Policy"] = "no-referrer"
-            return response
+            return no_store(response)
 
         return protected
 
@@ -133,10 +108,10 @@ def registration_error(status: int, data: dict) -> JSONResponse | None:
     return None
 
 
-def create_registration_router(supabase_url: str, publishable_key: str) -> APIRouter:
+def create_registration_router(access: SessionAccess) -> APIRouter:
     router = APIRouter(prefix="/api/auth", route_class=AuthRoute)
     signups = TemporaryStore[Signup]()
-    sessions = TemporaryStore[Session]()
+    supabase_url, publishable_key = access.supabase_url, access.publishable_key
 
     def auth_post(action: str, params: dict, payload: dict) -> tuple[int, dict]:
         # The destination is configured by the backend, never by the form or Host header.
@@ -157,24 +132,19 @@ def create_registration_router(supabase_url: str, publishable_key: str) -> APIRo
             data = res.json()
             if isinstance(data, dict):
                 return res.status_code, data
-        except (httpx.HTTPError, ValueError):
+        except (httpx.HTTPError, httpx.InvalidURL, ValueError):
             pass
         return 503, {}
 
-    def identity(session: Session) -> dict:
-        return {"authenticated": True, "user": {"id": session.user_id}}
+    def identity(user_id: str) -> dict:
+        return {"authenticated": True, "user": {"id": user_id}}
 
     def issue_session(request: Request, grant: Grant, response):
-        ttl = min(grant.ttl, MAX_AGE)
-        session_id = sessions.put(grant.session, ttl)
-        if not session_id:
+        if not access.issue(request, grant.session, grant.ttl, response):
             return error(503)
-        # Replace an existing session only after the new one is stored.
-        sessions.get(request.cookies.get("ll_session"), consume=True)
         if pending := request.cookies.get("ll_signup"):
             signups.get(pending, consume=True)
-            response.delete_cookie("ll_signup", **COOKIE)
-        response.set_cookie("ll_session", session_id, max_age=ttl, **COOKIE)
+            response.delete_cookie("ll_signup", **cookie_options())
         return response
 
     @router.post(
@@ -206,7 +176,7 @@ def create_registration_router(supabase_url: str, publishable_key: str) -> APIRo
             return JSONResponse(DENIED, status_code=401)
         if grant is None:
             return error(status)
-        return issue_session(request, grant, JSONResponse(identity(grant.session)))
+        return issue_session(request, grant, JSONResponse(identity(grant.session.user_id)))
 
     @router.post(
         "/register",
@@ -266,7 +236,7 @@ def create_registration_router(supabase_url: str, publishable_key: str) -> APIRo
             handle = signups.put(pending, MAX_AGE)
             if handle is None:
                 return error(503)
-            response.set_cookie("ll_signup", handle, max_age=MAX_AGE, **COOKIE)
+            response.set_cookie("ll_signup", handle, max_age=MAX_AGE, **cookie_options())
         return response
 
     @router.get(
@@ -281,40 +251,45 @@ def create_registration_router(supabase_url: str, publishable_key: str) -> APIRo
         """Exchange the one-time code only in the browser that requested registration."""
         back = RedirectResponse("/", status_code=303)
         handle = request.cookies.get("ll_signup")
-        pending = signups.get(handle)
-        if not pending or not code or len(code) > 1024:
+        if not handle or not code or len(code) > 1024:
             return back
+        with signups.claim(handle) as pending:
+            if not pending:
+                return back
+            status, data = auth_post(
+                "token",
+                {"grant_type": "pkce"},
+                {"auth_code": code, "code_verifier": pending.verifier},
+            )
+            if status in (400, 401, 403, 404, 422):
+                return back
+            if status != 200:
+                return error(503)
+            try:
+                grant = read_grant(data, pending.email)
+            except ValueError:
+                return error(503)
 
-        status, data = auth_post(
-            "token",
-            {"grant_type": "pkce"},
-            {"auth_code": code, "code_verifier": pending.verifier},
-        )
-        if status in (400, 401, 403, 404, 422):
-            return back
-        if status != 200:
-            return error(503)
-        try:
-            grant = read_grant(data, pending.email)
-        except ValueError:
-            return error(503)
+            # Only one callback can consume this pending confirmation.
+            if not grant or not signups.get(handle, consume=True):
+                return back
+            return issue_session(request, grant, back)
 
-        # Only one callback can consume this pending confirmation.
-        if not grant or not signups.get(handle, consume=True):
-            return back
-        return issue_session(request, grant, back)
+    private = access.private_router()
 
-    @router.get(
+    @private.get(
         "/session",
         tags=["US01", "US02"],
         operation_id="getSession",
-        responses={401: {"description": "No active session"}},
+        responses={
+            401: {"description": "No active session"},
+            403: {"description": "Origin refused"},
+            503: {"description": "Session verification unavailable"},
+        },
     )
     def get_session(request: Request):
-        """Read only the identity established by confirmation or password sign-in."""
-        session = sessions.get(request.cookies.get("ll_session"))
-        if session is None:
-            return error(401)
-        return identity(session)
+        """Return the identity confirmed by the server for this request."""
+        return identity(current_user_id(request))
 
+    router.include_router(private)
     return router

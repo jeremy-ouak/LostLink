@@ -4,6 +4,7 @@ Run interactively with: docker compose exec backend python tests/check_login.py
 Use your own confirmed test account. Sends one login, no signup and no retries.
 """
 
+import os
 import sys
 import warnings
 from getpass import GetPassWarning, getpass
@@ -42,7 +43,7 @@ def check(client: httpx.Client, email: str, password: str) -> bool:
     return True
 
 
-def main() -> int:
+def main(verify=check, label="B1") -> int:
     if not sys.stdin.isatty():
         print("Ouvre un terminal interactif et relance la commande sans -T.")
         return 2
@@ -56,16 +57,17 @@ def main() -> int:
             return 2
         with httpx.Client(
             base_url="http://127.0.0.1:8000", timeout=15,
+            headers={"Origin": os.getenv("LOSTLINK_SITE_URL", "http://localhost:5173").rstrip("/")},
             follow_redirects=False, trust_env=False,
         ) as client:
-            if check(client, email, password):
+            if verify(client, email, password):
                 return 0
     except (EOFError, KeyboardInterrupt, GetPassWarning):
         print("Saisie interrompue.")
         return 2
     except (httpx.HTTPError, ValueError):
         pass  # Never print a raw response, exception, email or session cookie.
-    print("B1 non valide. Verifie le code HTTP et le service backend.")
+    print(f"{label} non valide. Verifie le code HTTP et le service backend.")
     return 1
 
 
