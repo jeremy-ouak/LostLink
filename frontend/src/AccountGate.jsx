@@ -4,7 +4,8 @@ import logo from "./link.svg";
 import illustration from "./journey.svg";
 import smallMap from "./map.svg";
 import RegistrationForm from "./RegistrationForm.jsx";
-import { readSession } from "./registrationApi.js";
+import LoginForm from "./LoginForm.jsx";
+import { verifySession } from "./authApi.js";
 import "./registration.css";
 
 function AccountLayout({ children }) {
@@ -44,7 +45,7 @@ function Confirmation({ checking, retry, edit, notice }) {
     <span className="signup-symbol"><MailOpen size={32} aria-hidden="true" /></span>
     <h1 ref={title} tabIndex={-1}>בדקו את הדוא״ל</h1>
     <p>להשלמת הרשמה חדשה, פתחו את קישור האישור באותו מכשיר ובאותו דפדפן שבו נרשמתם.</p>
-    <p>לא מצאתם את ההודעה? בדקו גם בתיקיית הספאם. אם כבר יש לכם חשבון, אין צורך להירשם שוב.</p>
+    <p>לא מצאתם את ההודעה? בדקו גם בתיקיית הספאם. אם כבר יש לכם חשבון, <a className="login-link" href="/login">עברו לכניסה</a>.</p>
     {notice && <p className="signup-error" role="status">{notice}</p>}
     <button className="signup-submit" disabled={checking} onClick={retry}>
       {checking ? "בודקים את האישור…" : "כבר אישרתי, בדקו שוב"}
@@ -57,6 +58,8 @@ function Confirmation({ checking, retry, edit, notice }) {
 // A3 redirects to "/" after its callback. Only GET /session may open S02.
 export default function AccountGate({ children }) {
   const [session, setSession] = useState("loading");
+  const [signingIn, setSigningIn] = useState(() => ["/login", "/login/"].includes(window.location.pathname));
+  const expectedId = useRef(null);
   const [checking, setChecking] = useState(false);
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState("");
@@ -69,7 +72,8 @@ export default function AccountGate({ children }) {
     request.current = controller;
     setChecking(true);
     const timer = setTimeout(() => controller.abort(), 12000);
-    const next = await readSession(controller.signal);
+    const expected = expectedId.current;
+    const { state: next, id } = await verifySession(controller.signal, expected);
     clearTimeout(timer);
     // A late response from another check must not change the current screen.
     if (request.current !== controller) return;
@@ -77,15 +81,32 @@ export default function AccountGate({ children }) {
     setSession(next);
     setChecking(false);
     if (next === "member") {
+      expectedId.current = id;
       setInitial(null);
       setPending(false);
+      setNotice("");
+      if (["/login", "/login/"].includes(window.location.pathname)) window.history.replaceState(null, "", "/");
+    } else if (next === "guest") {
+      if (expected) {
+        expectedId.current = null;
+        setSigningIn(true);
+        setNotice("לא ניתן לאמת את החיבור. נסו להיכנס שוב.");
+        window.history.replaceState(null, "", "/login");
+      } else {
+        setNotice(manual ? "עדיין אין חיבור פעיל. פתחו את הקישור בדוא״ל ונסו שוב." : "");
+      }
     }
-    setNotice(manual && next === "guest" ? "עדיין אין חיבור פעיל. פתחו את הקישור בדוא״ל ונסו שוב." : "");
+    // A temporary failure keeps the expected identity for a cookie-only retry.
   }, []);
 
   useEffect(() => {
     check();
-    const restored = e => { if (e.persisted) check(); };
+    const restored = e => {
+      if (e.persisted) {
+        setSession("loading");
+        check();
+      }
+    };
     window.addEventListener("pageshow", restored);
     return () => {
       window.removeEventListener("pageshow", restored);
@@ -107,9 +128,10 @@ export default function AccountGate({ children }) {
   }, [check, pending, session]);
 
   useEffect(() => {
-    const title = session === "member" ? "האזור האישי" : pending ? "אישור הרשמה" : "יצירת חשבון";
+    const title = session === "member" ? "האזור האישי" : pending ? "אישור הרשמה"
+      : signingIn ? "כניסה לחשבון" : "יצירת חשבון";
     document.title = title + " | LostLink";
-  }, [pending, session]);
+  }, [pending, session, signingIn]);
 
   if (session === "member") return children;
 
@@ -127,6 +149,12 @@ export default function AccountGate({ children }) {
     </div>;
     if (pending) return <Confirmation checking={checking} notice={notice} retry={() => check(true)}
       edit={() => { setPending(false); setNotice(""); }} />;
+    if (signingIn) return <LoginForm initial={initial} notice={notice} onVerify={(id, email) => {
+      expectedId.current = id;
+      setInitial({ email });
+      setSession("loading");
+      check();
+    }} />;
     return <RegistrationForm initial={initial} onPending={values => {
       setInitial(values);
       setPending(true);

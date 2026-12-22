@@ -56,7 +56,7 @@ function Help() {
         <li>בחרו את הקטגוריה המתאימה לחפץ.</li>
         <li>בדקו את הבחירה בתחתית המסך. אפשר להתחיל מחדש בכל רגע.</li>
       </ol>
-      <p>בגרסת ההדגמה לא נשלח דיווח והבחירה נמחקת ברענון הדף.</p>
+      <p>בשלב זה לא נשלח דיווח והבחירה נמחקת ברענון הדף.</p>
     </dialog>
   </>;
 }
@@ -123,7 +123,10 @@ function Home({ personal = false }) {
         <div className="account-nav">
           {personal ? <span className="account-label">
             <CircleUserRound size={19} aria-hidden="true" /> האזור האישי
-          </span> : <a className="account-link" href="/">הרשמה</a>}
+          </span> : <>
+            <a className="account-link" href="/login">כניסה</a>
+            <a className="account-link" href="/">הרשמה</a>
+          </>}
           <Help />
         </div>
       </div>
@@ -157,7 +160,8 @@ function Home({ personal = false }) {
             {type && category && <strong>{type.label_he} · {category.label_he}</strong>}
             <div className="note">
               <Info size={17} aria-hidden="true" />
-              <span>מסך הדגמה בלבד. הבחירה אינה נשמרת ולא נשלח דיווח.</span>
+              <span>{personal ? "בשלב זה הבחירה זמנית ולא נשלח דיווח."
+                : "מסך הדגמה בלבד. הבחירה אינה נשמרת ולא נשלח דיווח."}</span>
             </div>
           </div>
           {type && <button className="reset" onClick={() => chooseType(null)}>

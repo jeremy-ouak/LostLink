@@ -158,3 +158,39 @@
   .account-art { min-height: 96px; }
   .account-stage { padding: 12px 9px 22px; }
 }
+
+/* S01 uses ordinary links so both forms can be opened directly and reloaded. */
+.account-modes {
+  display: flex; padding: 4px; gap: 4px; border-radius: 14px; margin-bottom: 26px;
+  background: #edf4f3;
+}
+.account-modes a {
+  flex: 1; display: grid; place-items: center; min-height: 42px;
+  font-weight: 570; font-size: 16px; text-decoration: none;
+  border-radius: 10px; color: #47626b;
+}
+.account-modes a:hover { color: var(--teal); background: #e1efec; }
+.account-modes [aria-current="page"] {
+  color: var(--teal); background: white; font-weight: 720;
+  box-shadow: 0 2px 5px #134b4121, 0 0 0 1px #184b440b;
+}
+.account-modes a:focus-visible, .login-link:focus-visible {
+  outline: 3px solid var(--focus); outline-offset: 2px;
+}
+.login-link { color: var(--teal); text-underline-offset: 3px; font-weight: 620; }
+@media (max-width: 760px) {
+  .account-modes { margin-bottom: 19px; }
+  .account-modes a { min-height: 40px; }
+}
+@media (min-width: 761px) {
+  /* The two modes fit the same frame at normal text size. */
+  .account-content:has(#display_name) { padding-block: 22px; }
+  .signup-form:has(#display_name) .account-modes { margin-bottom: 16px; }
+  .signup-form:has(#display_name) .signup-lead { margin: 5px 0 16px; }
+  .signup-form:has(#display_name) .signup-field + .signup-field { margin-top: 12px; }
+  .signup-form:has(#display_name) .signup-submit { margin-top: 17px; }
+  .signup-form:has(#display_name) .signup-foot { margin-top: 9px; }
+}
+@media (min-width: 761px) and (max-height: 790px) {
+  .account-stage { padding-block: 20px 26px; }
+}
