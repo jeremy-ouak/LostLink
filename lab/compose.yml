@@ -1,0 +1,36 @@
+# Disposable two-account demonstration. No .env, no shared Supabase, no host DB port.
+services:
+  database:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: lostlink_e1_sandbox
+      POSTGRES_HOST_AUTH_METHOD: trust
+    working_dir: /work
+    tmpfs:
+      - /var/lib/postgresql/data
+    volumes:
+      - ../database:/work/database:ro
+      - ../docs/e1:/work/docs/e1:ro
+      - ./init.sh:/docker-entrypoint-initdb.d/10-lab.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "psql -h 127.0.0.1 -U postgres -d lostlink_e1_sandbox -tAc 'select count(*) from lostlink_private.photo_bytes' > /dev/null"]
+      interval: 4s
+      timeout: 4s
+      retries: 20
+    networks: [sandbox]
+  demo:
+    build:
+      context: ..
+      dockerfile: lab/Dockerfile
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      LL_LAB: "isolated-demo"
+    ports:
+      - "127.0.0.1:5180:5180"
+    networks: [sandbox,access]
+networks:
+  sandbox:
+    internal: true
+  access: {}

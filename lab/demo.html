@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="lostlink-version" content="duo-1">
+<title>LostLink · Français / עברית</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#142e45;--muted:#506579;--line:#d7e1e7;--teal:#056b60;--paper:#f4f7f9;--ring:#ec9a22}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.4 "Segoe UI",Arial,"Noto Sans Hebrew",sans-serif}
+body:lang(he){font-family:Arial,"Noto Sans Hebrew",sans-serif;font-size:17px}
+button,select,input{font:inherit;color:inherit;background:white;border:1px solid #b7c8d5;border-radius:9px;padding:8px 12px;min-height:39px;max-width:100%}
+button,select,summary{cursor:pointer}
+button{font-size:15px;font-weight:600;line-height:1.2}
+button:hover:not(:disabled){background:#e6f4f2;border-color:#44847f}
+button.active,button.primary,button.primary:hover{background:var(--teal);border-color:var(--teal);color:white}
+button.primary:hover:not(:disabled){background:#04534a}
+button:disabled,input:disabled,select:disabled{cursor:default;opacity:.66}
+input:disabled,select:disabled{background:#f3f7fa}
+:focus-visible{outline:3px solid var(--ring);outline-offset:3px}
+h1,h2,h3,p,ul{margin:0}h1{font-size:clamp(24px,2.5vw,34px);line-height:1.18;letter-spacing:-.7px}
+:lang(he) h1{letter-spacing:0}h2{font-size:20px;line-height:1.2;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+h2 b{display:grid;place-items:center;margin:0;width:29px;height:29px;border-radius:9px;font-size:15px;color:#066b61;background:#e0f3ed}
+main{max-width:1190px;margin:auto;padding:18px 26px}
+header,.row,.split,.actions,.brand,.langs,.pill{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,.split{justify-content:space-between}
+.brand{font-size:27px;font-weight:750;letter-spacing:-1px}
+.brand i{color:var(--teal);font-style:normal}
+.brand svg{width:35px;height:35px}
+.langs{gap:3px;border:1px solid #cbd8e1;background:white;border-radius:11px;padding:3px;direction:ltr}
+.langs button{border:0;min-height:31px;padding:6px 14px}
+.pill{gap:8px;color:#14564c;background:#def2e9;border-radius:22px;padding:6px 12px;font-weight:600;font-size:14px}
+.pill:before{content:"";background:currentColor;width:8px;height:8px;border-radius:50%}
+.off .pill{background:#feedd0;color:#754709}
+.heading{margin:16px 0 13px}
+.heading p{color:var(--muted);font-size:15px;margin-top:5px}
+#banner{border-radius:12px;padding:10px 15px;margin:11px 0;background:#fdefd8;color:#704312;font-size:15px;font-weight:600}
+#guide{background:#15334a;border-radius:15px;padding:17px 21px;color:white;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;align-items:center}
+#stepNo{color:#9ce5db;font-size:14px;font-weight:700}
+#stepTitle{font-size:21px;font-weight:700;line-height:1.3}
+#guideNote{color:#d7e7f2;font-size:15px;line-height:1.4;margin-top:4px}
+#guide .actions{justify-content:end}
+#go{color:#10343c;border:0;background:#a3ead6;padding:12px 20px;font-size:16px;min-height:45px}
+#go:hover{background:#cffcef}
+#cancel{background:transparent;color:white;border:1px solid #8fa8b7;min-height:45px}
+#dots{display:flex;gap:4px;grid-column:1/-1}
+#dots i{flex:1;border-radius:2px;height:4px;background:#40596f}
+#dots .done{background:#77d5be}
+#dots .here{background:#f8be68}
+.box{border-radius:15px;background:white;border:1px solid var(--line);box-shadow:0 2px 4px #18385003;min-width:0;padding:19px 21px}
+#accounts{padding:11px 20px;margin-block:13px}
+#session{font-weight:700;font-size:17px}
+.columns{display:grid;grid-template-columns:1.06fr 1fr;gap:14px;align-items:start}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px}
+label,.label{display:block;min-width:0;font-weight:600;font-size:14px;margin-bottom:10px}
+:lang(he) label,:lang(he) .label,:lang(he) button{font-size:16px}
+label small,.label small{font-size:13px;font-weight:400;color:var(--muted)}
+input,select{display:block;width:100%;margin-top:4px;padding:7px 9px;min-width:0;font-size:16px;font-weight:400}
+input[type=datetime-local]{direction:ltr;text-align:start;font-size:15px}
+#rid{font:14px/1.4 Consolas,"Liberation Mono",monospace}
+#file{margin:0;opacity:0;position:absolute;inset:0;cursor:pointer}
+#attach{position:relative;display:inline-flex;align-items:center;min-height:38px;padding:7px 13px;border:1px dashed #829cae;border-radius:8px;background:#f8fafc;margin:0}
+#attach:focus-within{outline:3px solid var(--ring);outline-offset:3px}
+#fileLine{margin-bottom:12px;gap:10px;flex-wrap:wrap}
+#fileName{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+#preview{width:42px;height:39px;border-radius:6px;border:1px solid var(--line)}
+#clear{color:#894640;min-height:28px;font-size:14px;padding:4px 8px}
+#btnSave{width:100%;min-height:43px}
+#readline{display:flex;align-items:flex-end;gap:9px}
+#readline label{flex:1;margin-bottom:0}
+#read{min-height:39px;padding-inline:16px}
+#answer{padding:14px 15px;border-radius:11px;background:#f1f5f9;margin:14px 0;border-inline-start:4px solid #adbdcb}
+#answer[data-kind=ok]{color:#09574f;background:#e5f5ef;border-color:#108879}
+#answer[data-kind=warn]{color:#704512;background:#fff5e3;border-color:#e2a143}
+#answer[data-kind=error]{color:#8d2b35;background:#fff0f1;border-color:#d45863}
+#status{font-size:19px;font-weight:700;line-height:1.3}
+#explain{font-size:15px;margin-top:4px}
+#facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 15px;font-size:15px;margin:10px 0}
+#facts dt{color:var(--muted)}#facts dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+#completion{border:1px solid #c5e3df;padding:12px;border-radius:10px;margin:13px 0}
+#completion button{width:100%}
+details{margin:12px 0;font-size:14px}
+summary{color:var(--teal);font-weight:600;padding-block:4px}
+pre{font:13px/1.4 Consolas,monospace;background:#132c43;color:white;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:10px;padding:13px;direction:ltr;text-align:left}
+h3{font-size:15px;margin-top:14px;border-top:1px solid var(--line);padding-top:13px}
+#recent{list-style:none;padding:0;font-size:14px;color:var(--muted);margin-top:5px}
+#recent li{padding:4px 0;display:flex;align-items:baseline;gap:9px}
+#recent b{font-size:13px;font-variant-numeric:tabular-nums;min-width:34px;color:#146457}
+#recent li:first-child{color:var(--ink);font-weight:600}
+footer{margin-top:16px;font-size:14px;color:var(--muted);text-align:center;padding:0 16px 12px}
+#notice{color:#7b361b;font-weight:600;font-size:15px}
+#notice:not(:empty){padding:10px 0}
+.guiding input:disabled,.guiding select:disabled,.guiding button:disabled{opacity:1}
+.guiding #accounts button:disabled:not(.active),.guiding #read:disabled,.guiding .primary:disabled,.guiding #attach{opacity:.66}
+.guiding input:disabled,.guiding select:disabled{color:#243c50;-webkit-text-fill-color:#243c50}
+.off #cancel{display:none}
+@media(max-width:960px){main{padding:12px 16px}.columns{gap:12px;grid-template-columns:1fr}.box{padding:16px}#guide{grid-template-columns:1fr}#guide .actions{justify-content:start}.heading{margin-block:13px}#guideNote{font-size:16px}}
+@media(max-width:590px){.brand{font-size:23px}.brand svg{width:29px}.pill{font-size:12px}.heading p{font-size:14px}.langs button{padding:6px 11px}header{gap:8px}.row,.actions{gap:6px}header>.row{display:contents}.pill{order:3}main{padding:12px}#accounts{padding:12px}.pair{grid-template-columns:minmax(0,1fr)}#guide{padding:15px}#go{flex:1}#stepTitle{font-size:19px}#readline{flex-wrap:wrap}#readline label{flex-basis:100%}#read{width:100%}#accounts button{padding:7px 10px;font-size:14px}#accounts .actions{justify-content:space-between;width:100%}.box{padding:14px}#rid{font-size:12px}#guide .actions{gap:8px}#cancel{min-height:39px;font-size:14px}#facts{font-size:14px}#guideNote{font-size:15px}}
+
+.localtime{display:block;min-height:39px;font-weight:400;font-size:15px;border:1px solid #cad6e0;background:#f3f7fa;border-radius:9px;margin-top:4px;padding:8px 9px}
+#label.hideValue{color:transparent!important;-webkit-text-fill-color:transparent!important}
+#guide .actions{max-width:372px}
+#stepNo{font-variant-numeric:tabular-nums}
+#spoken{border:1px solid #c5d5e0;border-radius:11px;padding:9px 14px;background:white;display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-top:10px;justify-content:space-between}
+#spoken small{font-size:14px;font-weight:600;color:var(--muted)}
+#listen{background:#edf8f5;color:var(--teal);border:1px solid #9acfc2}
+@media(max-width:960px){
+ .stepping #right{grid-row:1}
+ .stepping #right h3,.stepping #recent{display:none}
+ .stepping #right #answer{margin-block:10px}
+ .stepping #right details{margin-bottom:0}
+ #guide .actions{max-width:100%}
+}
+@media(min-width:961px) and (max-height:900px){
+ main{padding-top:11px}.heading{margin-block:9px}
+ h1{font-size:27px}.heading p{margin-top:2px}
+ #guide{padding:12px 17px;row-gap:7px}
+ .box{padding:14px 18px}#accounts{padding:7px 18px;margin-block:10px}
+ h2{margin-bottom:8px}label{margin-bottom:7px}
+ input,select,.localtime{margin-top:3px;min-height:34px;padding-block:5px}
+ #read{min-height:34px}.columns{gap:12px}
+ #answer{margin:10px 0;padding:11px 13px}
+ #facts{margin:6px 0;row-gap:3px}
+ #fileLine{margin-bottom:8px}#btnSave{min-height:38px}
+}
+@media(min-width:961px) and (max-width:1100px){
+ #guide .actions{max-width:262px}
+ #rid{font-size:12px}
+}
+
+#route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:9px 0}
+#route .leg{min-width:0;position:relative;display:flex;align-items:center;gap:9px;text-align:start;border:1px solid #d4dfe6;border-radius:11px;background:#fff;padding:8px 11px;color:#4b6072;font-size:15px;font-weight:600;line-height:1.26}
+#route .leg[aria-current]{border-color:#087469;background:#e3f6ef;color:#064f48;box-shadow:inset 0 -3px #087469}
+#route .leg.done{color:#096c61}
+#route button.leg:hover{border-color:#0d8a79;background:#edf9f5}
+.leg i{flex:none;display:grid;place-items:center;background:#ebf0f4;border-radius:50%;width:26px;height:26px;font:700 15px Arial}
+.leg[aria-current] i,.leg.done i{background:#086c60;color:white}
+.leg small{display:block;font:600 12px/1.4 "Segoe UI",Arial;text-align:start;color:inherit}
+.leg svg{width:21px;height:21px;flex:none;margin-inline-start:auto}
+#go{display:inline-flex;align-items:center;justify-content:center;gap:9px}
+#go:after{content:"➜";font:18px Arial;line-height:1}
+[dir=rtl] #go:after{transform:scaleX(-1)}
+#go[data-again]:after{content:"↻";transform:none}
+#go:disabled:after{display:none}
+#routeHint{font-size:14px;color:#506579}
+#job{margin:6px 0 8px}
+#job summary{width:fit-content;font-size:15px}
+#job[open]{padding:8px 14px 12px;background:white;border-radius:10px;border:1px solid #d4dfe6}
+#job p{max-width:95ch;margin:5px 0 7px}
+#worklist{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+#worklist h3{border-top:0;padding:0;margin:5px 0;color:#14425b}
+#worklist p{display:flex;gap:10px;margin:0;padding:5px 0;border-top:1px solid #e0ebf0;align-items:baseline}
+#worklist b{color:#05675d}
+#tasksFooter{font-weight:600;color:#364e60}
+#banner{padding:6px 12px;margin-block:7px;font-size:14px}
+#guide{scroll-margin-top:6px}
+.heading{margin-block:9px}
+#guide .actions{max-width:420px}
+#go{padding-inline:14px}
+#guideNote{margin-top:2px}
+#stepNo{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#stepNo bdi{border-inline-start:1px solid #708a98;padding-inline-start:8px;color:#ffe1a6}
+#stepNo bdi:empty{display:none}
+#left h2 svg,#right h2 svg{height:22px;width:22px;color:#046e61}
+@media(max-width:1060px){.leg svg{display:none}#route .leg{font-size:14px;padding:7px 8px}#guide .actions{max-width:310px}}
+@media(max-width:760px){#route{grid-template-columns:1fr 1fr}#worklist{grid-template-columns:1fr;gap:8px}#route .leg{gap:6px;font-size:13px}.leg i{width:22px;height:22px;font-size:13px}.leg small{font-size:11px}#guide .actions{max-width:100%}#go{min-width:138px}.heading p{line-height:1.3}}
+@media(min-width:961px) and (max-height:820px){#spoken{margin-block:6px;padding:4px 12px}#listen{min-height:30px;padding-block:5px}#route .leg{padding-block:5px}#job{margin:2px 0 5px}#guide{padding-block:9px}.heading{margin:7px 0}#route{margin:6px 0}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand" dir="ltr"><svg aria-hidden="true" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="11" fill="#056b60"/><g stroke="white" stroke-width="3.3" stroke-linecap="round"><path d="M15 11l2-2a7 7 0 0110 10l-2 2"/><path d="M21 25l-2 2A7 7 0 019 17l2-2" stroke="#9eead7"/><path d="M13 23l10-10"/></g></svg><span>Lost<i>Link</i></span></div>
+  <div class="row"><span class="pill" id="mode"></span><div class="langs" role="group" aria-label="Langue / שפה"><button id="fr" lang="fr">Français</button><button id="he" lang="he" dir="rtl">עברית</button></div></div>
+</header>
+<div id="banner" hidden></div>
+<div class="heading">
+<h1 data-t="title"></h1>
+<p data-t="intro"></p>
+</div>
+<details id="job"><summary data-t="jobTitle"></summary><p data-t="jobIntro"></p><div id="worklist"><div><h3 data-t="jobLost"></h3><p><b dir="ltr">E1</b><span data-t="E1"></span></p><p><b dir="ltr">E2</b><span data-t="E2"></span></p><p><b dir="ltr">E3</b><span data-t="E3"></span></p><p><b dir="ltr">E4</b><span data-t="E4"></span></p><p><b dir="ltr">E5</b><span data-t="E5"></span></p><p><b dir="ltr">E6</b><span data-t="E6"></span></p></div><div><h3 data-t="jobFound"></h3><p><b dir="ltr">F1</b><span data-t="F1"></span></p><p><b dir="ltr">F2</b><span data-t="F2"></span></p><p><b dir="ltr">F3</b><span data-t="F3"></span></p><p><b dir="ltr">F4</b><span data-t="F4"></span></p><p><b dir="ltr">F5</b><span data-t="F5"></span></p><p><b dir="ltr">F6</b><span data-t="F6"></span></p></div></div><p id="tasksFooter" data-t="tasksFooter"></p></details>
+<div id="route" role="group"><div class="leg"><i aria-hidden="true">1</i><span><small><bdi dir="ltr">US04 · E</bdi></small><span data-t="leg0"></span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="16" height="15" rx="4"/><path d="M9 6V4a3 2 0 0 1 6 0v2M8 15h8M7 21v-6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v6"/></svg></div><div class="leg"><i aria-hidden="true">2</i><span><small><bdi dir="ltr">US04 · E</bdi></small><span data-t="leg1"></span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></svg></div><div class="leg"><i aria-hidden="true">3</i><span><small><bdi dir="ltr">US05 · F</bdi></small><span data-t="leg2"></span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg></div><div class="leg"><i aria-hidden="true">4</i><span><small><bdi dir="ltr">US05 · F</bdi></small><span data-t="leg3"></span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 8 3v6c0 5-3 8-8 11-5-3-8-6-8-11V5l8-3ZM8 12l3 3 5-6"/></svg></div></div>
+<section id="guide">
+  <div aria-live="polite"><div id="stepNo"><span id="stepCount"></span><bdi dir="ltr" id="taskCode"></bdi></div><div id="stepTitle"></div><p id="guideNote"></p></div>
+  <div class="actions"><button id="cancel" data-t="free" hidden></button><button id="go" disabled></button></div>
+  <div id="dots" aria-hidden="true" hidden></div>
+</section>
+<div id="spoken" hidden><small id="listenHelp"></small><button id="listen" aria-pressed="false"></button></div>
+<div id="notice" role="alert"></div>
+<section id="accounts" class="box split"><span id="session"></span><div class="actions"><button id="a" data-t="a"></button><button id="b" data-t="b"></button><button id="out" data-t="out"></button></div></section>
+<div class="columns">
+<section class="box" id="left">
+<h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="16" height="15" rx="4"/><path d="M9 6V4a3 2 0 0 1 6 0v2M8 15h8M7 21v-6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v6"/></svg><span data-t="write"></span></h2>
+<form id="form" novalidate>
+  <div class="pair">
+    <label><span data-t="type"></span><select id="kind"><option value="lost" data-t="lost"></option><option value="found" data-t="found"></option></select></label>
+    <label><span data-t="category"></span><select id="category"><option value="bags" data-t="bags"></option><option value="keys" data-t="keys"></option><option value="electronics" data-t="electronics"></option></select></label>
+  </div>
+  <label><span data-t="description"></span> <small data-t="optionalWithPhoto"></small><input id="desc" dir="auto" maxlength="2000"></label>
+  <div class="pair">
+    <label><span data-t="start"></span><input id="start" type="datetime-local" required value="2026-12-16T09:00"><span class="localtime" id="startText" dir="ltr" hidden></span></label>
+    <label><span data-t="end"></span> <small data-t="optional"></small><input id="end" type="datetime-local"><span class="localtime" id="endText" dir="ltr" hidden></span></label>
+    <label><span data-t="location"></span><select id="place"><option value="unknown" data-t="unknown"></option><option value="known" data-t="known"></option><option value="approximate" data-t="approximate"></option></select></label>
+    <label><span data-t="precision"></span><input id="label" dir="auto" maxlength="200"></label>
+  </div>
+  <label id="clueBox" hidden><span data-t="private"></span> <small data-t="later"></small><input id="clue" dir="auto" maxlength="1000" autocomplete="off"></label>
+  <div id="fileLine" class="row"><label id="attach"><span data-t="photo"></span><input type="file" id="file" accept="image/png,image/jpeg"></label><img id="preview" alt="" hidden><span id="fileName" dir="auto"></span><button type="button" id="clear" hidden data-t="remove"></button></div>
+  <button id="btnSave" class="primary" type="submit" data-t="save"></button>
+</form>
+</section>
+<section class="box" id="right">
+  <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></svg><span data-t="check"></span></h2>
+  <div id="readline"><label><span data-t="number"></span><input dir="ltr" id="rid" autocomplete="off" spellcheck="false"></label><button id="read" data-t="read"></button></div>
+  <div id="answer" role="status"><div id="status"></div><div id="explain"></div></div>
+  <dl id="facts"></dl>
+  <div id="completion" hidden><label><span data-t="addClue"></span><input id="extra" dir="auto" autocomplete="off" maxlength="1000"></label><button class="primary" id="add" data-t="complete"></button></div>
+  <details id="response"><summary data-t="technical"></summary><pre id="raw" dir="ltr"></pre></details>
+  <h3 data-t="history"></h3><ul id="recent"></ul>
+</section>
+</div>
+<footer id="foot"></footer>
+</main>
+<script type="module">
+/* This lab uses the existing API only on its dedicated loopback origin.
+   A file opened directly from disk can replay anonymized test responses only. */
+const live = location.origin === "http://127.0.0.1:5180";
+const el = id=>document.getElementById(id);
+const replay = /*LL_REPLAY*/[
+  {
+    "who": "a",
+    "id": "",
+    "result": {
+      "code": "",
+      "key": "login",
+      "note": "loginTip",
+      "kind": "ok",
+      "data": null
+    }
+  },
+  {
+    "who": "a",
+    "id": "",
+    "result": {
+      "code": 422,
+      "key": "invalid",
+      "note": "emptyText",
+      "kind": "warn",
+      "data": {
+        "ok": false,
+        "code": "invalid_fields",
+        "fields": {
+          "description": "text_or_photo"
+        }
+      }
+    }
+  },
+  {
+    "who": "a",
+    "id": "137df56c-0462-4a34-91d7-a66e80567105",
+    "result": {
+      "code": 201,
+      "key": "created",
+      "note": "createdTip",
+      "kind": "ok",
+      "data": {
+        "report_id": "137df56c-0462-4a34-91d7-a66e80567105",
+        "report_type": "lost",
+        "status": "pending_match",
+        "match_status": "pending",
+        "needs_more_clues": false
+      }
+    }
+  },
+  {
+    "who": "a",
+    "id": "137df56c-0462-4a34-91d7-a66e80567105",
+    "result": {
+      "code": 200,
+      "key": "mine",
+      "note": "mineTip",
+      "kind": "ok",
+      "data": {
+        "report_id": "137df56c-0462-4a34-91d7-a66e80567105",
+        "report_type": "lost",
+        "status": "pending_match",
+        "match_status": "pending",
+        "needs_more_clues": false,
+        "category_code": "bags",
+        "event_start": "2026-12-16T09:00:00+02:00",
+        "event_end": "2026-12-16T09:00:00+02:00",
+        "description": "תיק כחול",
+        "location_kind": "unknown",
+        "location_label": null,
+        "has_photo": false
+      }
+    }
+  },
+  {
+    "who": "b",
+    "id": "137df56c-0462-4a34-91d7-a66e80567105",
+    "result": {
+      "code": 404,
+      "key": "denied",
+      "note": "deniedTip",
+      "kind": "warn",
+      "data": {
+        "code": "request_failed"
+      }
+    }
+  },
+  {
+    "who": "",
+    "id": "137df56c-0462-4a34-91d7-a66e80567105",
+    "result": {
+      "code": 401,
+      "key": "loginRequired",
+      "note": "loginRequiredTip",
+      "kind": "warn",
+      "data": {
+        "code": "not_authenticated",
+        "message": "יש להיכנס לחשבון כדי להמשיך."
+      }
+    }
+  },
+  {
+    "who": "b",
+    "id": "",
+    "result": {
+      "code": 422,
+      "key": "invalid",
+      "note": "badPhoto",
+      "kind": "warn",
+      "data": {
+        "ok": false,
+        "code": "invalid_fields",
+        "fields": {
+          "photo": "invalid_photo"
+        }
+      }
+    }
+  },
+  {
+    "who": "b",
+    "id": "5f21ca82-f0d6-4e3a-8ce9-de834d74a2e6",
+    "result": {
+      "code": 201,
+      "key": "missing",
+      "note": "missingTip",
+      "kind": "ok",
+      "data": {
+        "report_id": "5f21ca82-f0d6-4e3a-8ce9-de834d74a2e6",
+        "report_type": "found",
+        "status": "pending_match",
+        "match_status": "pending",
+        "needs_more_clues": true
+      }
+    }
+  },
+  {
+    "who": "b",
+    "id": "5f21ca82-f0d6-4e3a-8ce9-de834d74a2e6",
+    "result": {
+      "code": 200,
+      "key": "added",
+      "note": "addedTip",
+      "kind": "ok",
+      "data": {
+        "report_id": "5f21ca82-f0d6-4e3a-8ce9-de834d74a2e6",
+        "needs_more_clues": false
+      }
+    }
+  },
+  {
+    "who": "b",
+    "id": "5f21ca82-f0d6-4e3a-8ce9-de834d74a2e6",
+    "result": {
+      "code": 200,
+      "key": "mine",
+      "note": "mineTip",
+      "kind": "ok",
+      "data": {
+        "report_id": "5f21ca82-f0d6-4e3a-8ce9-de834d74a2e6",
+        "report_type": "found",
+        "status": "pending_match",
+        "match_status": "pending",
+        "needs_more_clues": false,
+        "category_code": "bags",
+        "event_start": "2026-12-16T11:30:00+02:00",
+        "event_end": "2026-12-16T11:30:00+02:00",
+        "description": "תיק כחול שנמצא ליד הספרייה",
+        "location_kind": "approximate",
+        "location_label": "ספרייה",
+        "has_photo": true
+      }
+    }
+  },
+  {
+    "who": "a",
+    "id": "5f21ca82-f0d6-4e3a-8ce9-de834d74a2e6",
+    "result": {
+      "code": 404,
+      "key": "denied",
+      "note": "deniedTip",
+      "kind": "warn",
+      "data": {
+        "code": "request_failed"
+      }
+    }
+  },
+  {
+    "who": "a",
+    "id": "137df56c-0462-4a34-91d7-a66e80567105",
+    "result": {
+      "code": 200,
+      "key": "mine",
+      "note": "mineTip",
+      "kind": "ok",
+      "data": {
+        "report_id": "137df56c-0462-4a34-91d7-a66e80567105",
+        "report_type": "lost",
+        "status": "pending_match",
+        "match_status": "pending",
+        "needs_more_clues": false,
+        "category_code": "bags",
+        "event_start": "2026-12-16T09:00:00+02:00",
+        "event_end": "2026-12-16T09:00:00+02:00",
+        "description": "תיק כחול",
+        "location_kind": "unknown",
+        "location_label": null,
+        "has_photo": false
+      }
+    }
+  }
+];
+// The optional, self-contained rehearsal file also carries the French audio.
+const soundNode=document.querySelector("#ll-voice");
+const tracks=soundNode?JSON.parse(soundNode.textContent):null;
+if(tracks)tracks[0]=live?tracks[0].demo:tracks[0].offline;
+let track=null;
+function audioLabel(){
+ if(!tracks)return;
+ el("spoken").hidden=teaching||(live&&!guided&&recent.length>0)||blocked;
+ const playing=!!track&&!track.paused;
+ write("listen",tr(playing?"pause":"listen"));el("listen").setAttribute("aria-pressed",String(playing));
+ write("listenHelp",tr("listenHelp"))
+}
+function stopSound(){if(track){track.pause();track=null}audioLabel()}
+const words={
+ listen:["▶ Écouter en français","▶ הסבר בצרפתית"],pause:["Ⅱ Pause","השהיה"],
+ listenHelp:["Explication audio de cette étape · voix de synthèse","הסבר קולי לשלב זה בצרפתית · קול ממוחשב"],
+  title:["Un sac perdu, un sac trouvé", "תיק שאבד ותיק שנמצא"],
+  intro:["David prépare le formulaire. Ma partie vérifie les données, enregistre la déclaration et protège ses détails.", "דוד מכין את הטופס. החלק שלי בודק את הנתונים, שומר את הדיווח ומגן על הפרטים."],
+ online:["Démo locale · Comptes fictifs","הדגמה מקומית · חשבונות לדוגמה"],
+ offline:["Répétition hors ligne","תרגול ללא חיבור"],
+  banner:["Répétition hors ligne · Réponses enregistrées, aucune donnée envoyée.", "תרגול ללא חיבור · התשובות הוקלטו מראש. אין שליחת נתונים."],
+ footLive:["PostgreSQL local et temporaire. Connexion simulée. Utilise uniquement des informations fictives. La recherche automatique reste à développer.","מסד הנתונים המקומי של PostgreSQL זמני. ההתחברות מדומה. יש להשתמש בנתונים לדוגמה בלבד. מנגנון ההתאמה האוטומטית עדיין בפיתוח."],
+ footOff:["Pour faire les vrais essais, ouvre la version locale sur 127.0.0.1:5180 avec Docker.","לבדיקה מול השרת המקומי יש לפתוח את גרסת הדוקר בכתובת 127.0.0.1:5180."],
+ a:["Compte A","חשבון A"], b:["Compte B","חשבון B"], out:["Déconnexion","התנתקות"], none:["Hors connexion","אין חיבור לחשבון"],
+ free:["Mode libre","מצב חופשי"], write:["Enregistrer une annonce","שמירת דיווח"],check:["Vérifier les droits","בדיקת הרשאות"],
+ type:["Type","סוג הדיווח"],lost:["Objet perdu","אבדה"],found:["Objet trouvé","מציאה"],
+ category:["Catégorie","קטגוריה"],bags:["Sac","תיק"],keys:["Clés","מפתחות"],electronics:["Électronique","אלקטרוניקה"],
+ description:["Description","תיאור"],optionalWithPhoto:["· facultative avec une photo","· לא חובה אם יש תמונה"],optional:["· facultative","· לא חובה"],
+ start:["Début · heure locale","התחלה · זמן מקומי"],end:["Fin","סיום"],location:["Lieu","מקום"],unknown:["Inconnu","לא ידוע"],known:["Connu","ידוע"],approximate:["Approximatif","משוער"],precision:["Précision du lieu","פירוט המקום"],
+ private:["Indice confidentiel","סימן מזהה חסוי"],later:["· peut être ajouté plus tard","· אפשר להוסיף בהמשך"],
+ photo:["Ajouter une photo","הוספת תמונה"],remove:["Retirer","הסרה"],photoHint:["JPEG ou PNG · 3 Mio maximum","‏JPEG או PNG עד 3 מ״ב"],
+ save:["Enregistrer","שמירה"],number:["Numéro de l’annonce","מספר הדיווח"],placeholder:["Rempli à la création","יופיע לאחר השמירה"],
+ read:["Relire","הצגת הדיווח"],addClue:["Ajouter un indice fictif","הוספת סימן מזהה לדוגמה"],complete:["Compléter sans recréer","הוספת הסימן לדיווח הקיים"],
+ technical:["Afficher la réponse technique","הצגת התשובה הטכנית"],history:["Dernières opérations","פעולות אחרונות"],empty:["Aucun essai pour le moment.","עדיין לא בוצעה בדיקה."],
+ defaultLost:["Sac bleu","תיק כחול"],defaultFound:["Sac bleu trouvé près de la bibliothèque","תיק כחול שנמצא ליד הספרייה"],defaultPlace:["Bibliothèque","ספרייה"],defaultClue:["Étoile rouge dans la poche intérieure","כוכב אדום בכיס הפנימי"],
+ choose:["Choisis un compte pour commencer.","יש לבחור חשבון כדי להתחיל."],noRaw:["La réponse apparaîtra ici.","התשובה תופיע כאן."],
+ startGuide:["Démo guidée","הדגמה מודרכת"],play:["Commencer la démo","התחלת ההדגמה"],again:["Recommencer","התחלה מחדש"],
+ playOff:["Commencer la répétition","התחלת התרגול"],next:["Étape suivante","לשלב הבא"],running:["Vérification…","הבדיקה מתבצעת…"],
+ task:["Étape","שלב"], gTitle:["Suis le bouton vert pour avancer", "מתקדמים בעזרת הכפתור הירוק"],
+ gInfo:["Chaque clic exécute l’étape suivante avec des données fictives. Le guide remplace le formulaire et crée deux annonces locales. Tu peux aussi utiliser le formulaire librement.","כל לחיצה מבצעת שלב אחד עם נתונים לדוגמה. ההדגמה מחליפה את תוכן הטופס ויוצרת שני דיווחים מקומיים. אפשר גם למלא את הטופס לבד."],
+  gInfoOff:["Quatre parties, trois clics chacune. Tu peux aussi cliquer sur un numéro pour revoir une partie.", "ארבעה חלקים, שלוש לחיצות בכל חלק. אפשר גם לבחור מספר כדי לחזור לחלק מסוים."],
+ endInfo:["Parcours terminé · 12 sur 12","סיום ההדגמה · 12 מתוך 12"],confirmRestart:["Recommencer créera deux nouvelles annonces de test. Continuer ?","התחלה מחדש תיצור שני דיווחי בדיקה חדשים. להמשיך?"],
+ login:["Connexion réussie","ההתחברות הצליחה"],loggedout:["Session fermée","החשבון נותק"],loginTip:["Tu peux maintenant déposer une annonce ou relire ta fiche.","אפשר כעת לשמור דיווח או להציג את הדיווח שלך."],
+ ready:["La session est ouverte.","החשבון מחובר."],needId:["Indique le numéro d’une annonce.","יש להזין מספר דיווח."],
+ created:["Demande en attente","הבקשה להתאמה ממתינה"],createdTip:["La fiche et sa demande sont enregistrées. La recherche automatique n’a pas encore lieu.","הדיווח ובקשת ההתאמה נשמרו. עדיין לא מתבצעת התאמה אוטומטית."],
+ missing:["Indice à compléter","צריך להוסיף סימן מזהה"],missingTip:["La trouvaille est enregistrée. Tu peux ajouter le signe distinctif à la même fiche.","המציאה נשמרה. אפשר להוסיף סימן מזהה לאותו דיווח."],
+ mine:["Fiche du propriétaire","הדיווח של החשבון המחובר"],mineTip:["Le serveur a reconnu le compte qui a créé cette fiche.","השרת זיהה את החשבון שיצר את הדיווח."],
+ denied:["Fiche introuvable","הדיווח לא נמצא"],deniedTip:["Le serveur ne révèle pas si une fiche d’un autre utilisateur existe.","השרת אינו מגלה אם קיים דיווח של משתמש אחר."],
+ loginRequired:["Connexion requise","נדרשת התחברות"],loginRequiredTip:["Connecte-toi pour accéder aux fiches de ton compte.","יש להתחבר כדי לקרוא את הדיווחים שלך."],
+ invalid:["Vérifie les champs","יש לבדוק את הנתונים"],emptyText:["Ajoute une description ou une photo valide.","יש להוסיף תיאור או תמונה תקינה."],badPhoto:["L’image fournie est invalide. Choisis un vrai fichier JPEG ou PNG.","התמונה אינה תקינה. יש לבחור תמונה תקינה מסוג JPEG או PNG."],
+ setPlace:["Précise un lieu connu ou approximatif.","יש לציין מקום ידוע או משוער."],time:["Vérifie les dates et leur ordre.","יש לבדוק את התאריכים ואת הסדר שלהם."],
+ needClue:["Saisis un indice pour compléter la fiche.","יש להזין סימן מזהה כדי להשלים את הדיווח."],badId:["Numéro invalide","מספר דיווח לא תקין"],
+ added:["Indice ajouté","הסימן המזהה נוסף"],addedTip:["Le numéro est inchangé. L’indice reste confidentiel.","מספר הדיווח לא השתנה. הסימן נשאר חסוי."],
+ unavailable:["Service indisponible","השירות אינו זמין"],noContact:["Vérifie le serveur local et Docker Desktop. Vérifie le dernier envoi avant de le répéter.","יש לבדוק את השרת המקומי ואת דוקר. לפני שליחה נוספת יש לבדוק אם הדיווח כבר נשמר."],
+ unknownSave:["Enregistrement non confirmé","אין אישור לשמירה"],already:["Indice déjà fourni","כבר נוסף סימן מזהה"],big:["Photo trop volumineuse","התמונה גדולה מדי"],badFile:["Échec du transfert","העלאת הקובץ נכשלה"],forbidden:["Action refusée","הפעולה נדחתה"],rate:["Trop de tentatives. Patiente un instant.","יותר מדי ניסיונות. כדאי להמתין."],
+ userFail:["Connexion non confirmée","ההתחברות לא אושרה"],logoutFail:["Déconnexion non confirmée","ההתנתקות לא אושרה"],
+ photoFact:["Photo jointe","תמונה מצורפת"],yes:["Oui","כן"],no:["Non","לא"],pending:["En attente","בהמתנה"],match:["Recherche","התאמה"],needs:["Indice à ajouter","נדרש סימן מזהה"],
+ saved:["Annonce","דיווח"],reply:["Résultat","תוצאה"],note:["Fiche inchangée","אותו דיווח"],
+ issue:["Parcours interrompu. La réponse diffère du résultat attendu. Vérifie les détails techniques avant de poursuivre.","ההדגמה נעצרה. התוצאה שונה מהצפוי. יש לבדוק את פרטי התשובה לפני המשך העבודה."],
+ liveOnly:["Démarre la démo locale avec Docker pour utiliser le mode libre.","כדי להשתמש במצב החופשי יש להפעיל את ההדגמה המקומית בדוקר."],
+ resetForm:["Le guide va remplacer tes saisies par des exemples fictifs. Continuer ?","ההדגמה תחליף את הנתונים שהוזנו בטופס בדוגמאות. להמשיך?"],
+ checkNext:["Étape suivante","השלב הבא"],
+};
+Object.assign(words,{"jobTitle": ["Que signifient E et F ?", "מהן משימות E ו־F?"], "jobIntro": ["Une user story décrit le besoin. Les lettres du planning regroupent les tâches de Daniel pour y répondre. David prépare les formulaires et Jérémie la connexion.", "סיפור משתמש מתאר צורך. האותיות בתכנון מקבצות את המשימות של דניאל. דוד אחראי לטפסים וירמיהו להתחברות."], "jobLost": ["US04 · Déclarer une perte", "US04 · דיווח על אבדה"], "jobFound": ["US05 · Déclarer une trouvaille", "US05 · דיווח על מציאה"], "tasksFooter": ["17 tests ajoutés pour les annonces. 140 tests réussis au total en local. La recherche automatique reste à faire.", "נוספו 17 בדיקות לדיווחים. בסך הכול עברו 140 בדיקות מקומיות. החיפוש האוטומטי טרם מומש."], "order": ["Ordre de la démo", "סדר ההדגמה"], "chapter": ["Partie", "חלק"], "jump": ["Rejouer cette partie", "תרגול החלק הזה"], "E1": ["Intégrer le schéma fourni pour les deux déclarations.", "שילוב מבנה הנתונים שסופק לשני סוגי הדיווח."], "E2": ["Exiger un texte ou une photo. Le lieu peut être inconnu.", "נדרש תיאור או צילום. מקום האבדה יכול להיות לא ידוע."], "E3": ["Vérifier la photo et la stocker en privé.", "בדיקת התמונה ושמירה פרטית."], "E4": ["Lier la fiche au compte et créer une demande de recherche.", "שיוך הדיווח לחשבון ויצירת בקשת התאמה."], "E5": ["Tester les erreurs et les droits de lecture.", "בדיקת שגיאות והרשאות קריאה."], "E6": ["À valider ensemble après redémarrage.", "נותר לבדוק יחד אחרי הפעלה מחדש."], "F1": ["Décrire le parcours. Schéma à valider avec l’équipe.", "הוכנה טיוטת תרשים לאישור הצוות."], "F2": ["Enregistrer le lieu et permettre un indice privé plus tard.", "שמירת מקום המציאה ואפשרות להוסיף סימן חסוי בהמשך."], "F3": ["Préparer l’envoi des deux formulaires. Branchement à faire avec David.", "הוכנה שליחה לשני הטפסים. נותר לחבר אותם עם דוד."], "F4": ["Lier la trouvaille au compte et garder la recherche en attente.", "שיוך המציאה לחשבון ושמירת בקשת התאמה בהמתנה."], "F5": ["Vérifier que la réponse cache l’indice et la photo.", "בדיקה שהסימן והתמונה אינם נחשפים בתשובה."], "F6": ["À retester en équipe sur la version commune.", "נותר לבדוק בצוות את הגרסה המשולבת."], "leg0": ["A perd un sac", "איבדתי תיק"], "leg1": ["Qui peut lire la fiche ?", "מי יכול לקרוא?"], "leg2": ["B trouve un sac", "מצאתי תיק"], "leg3": ["L’indice reste privé", "הסימן נשאר חסוי"]});
+const steps=[
+ ["A a perdu un sac bleu","Le serveur utilise le compte connecté pour identifier l’auteur. Essayons d’abord une annonce vide.","משתמש A איבד תיק כחול","השרת מזהה את המדווח לפי החשבון המחובר. ננסה קודם לשלוח דיווח ריק."],
+ ["Le serveur refuse une annonce vide","Sans description ni photo, rien n’est enregistré. Ajoutons une description en gardant le lieu inconnu.","השרת דוחה דיווח ריק","בלי תיאור ובלי תמונה לא נשמר דבר. נוסיף תיאור ונשאיר את המקום לא ידוע."],
+ ["Le sac de A est enregistré","Le serveur donne un numéro à la fiche et crée une demande en attente. Regarde le numéro avant de relire.","הדיווח על האבדה נשמר","השרת נותן לדיווח מספר ויוצר בקשת התאמה בהמתנה. שימו לב למספר הדיווח."],
+ ["A peut relire sa fiche","Le serveur retrouve la description. Nous allons demander le même numéro avec B.","המדווח יכול לקרוא את הדיווח שלו","השרת החזיר את התיאור. כעת נבקש את אותו מספר מחשבון אחר."],
+ ["B ne peut pas lire la perte de A","Même numéro, autre compte. Le refus protège les détails de l’annonce. C’est le résultat attendu.","החשבון השני לא יכול לקרוא את הדיווח","מספר הדיווח זהה, אבל החשבון השתנה. הסירוב מגן על הפרטים. זו התוצאה הצפויה."],
+ ["La session est fermée","Le serveur demande une connexion. L’étape précédente concernait une personne connectée avec un autre compte.","ללא התחברות אין גישה","כעת איש אינו מחובר ולכן השרת דורש התחברות. בשלב הקודם המשתמש היה מחובר לחשבון אחר."],
+ ["B a trouvé un sac · photo invalide","Un faux fichier PNG est refusé. Aucune trouvaille n’a été créée. Le guide va joindre une vraie image de test.","משתמש B מצא תיק · התמונה לא תקינה","השרת דחה קובץ שאינו תמונה. הדיווח על המציאה לא נוצר. כעת נצרף תמונת בדיקה תקינה."],
+ ["La trouvaille de B est enregistrée","Une image valide et un lieu approximatif suffisent avec les autres champs. L’indice peut attendre. Un nouveau numéro apparaît.","הדיווח על המציאה נשמר","צירפנו תמונה תקינה וציינו מקום משוער. התקבל מספר חדש. אפשר להוסיף סימן מזהה בהמשך."],
+ ["B complète la même fiche","L’indice fictif est une étoile rouge dans la poche intérieure. Il est enregistré séparément. Le numéro reste identique.","הוספנו סימן לאותו דיווח","הסימן לדוגמה הוא כוכב אדום בכיס הפנימי. הסימן נשמר בנפרד ומספר הדיווח לא השתנה."],
+ ["L’indice et l’image restent privés","La fiche signale la présence de la photo. Le texte de l’indice et le contenu de l’image sont absents de la réponse technique.","הסימן והתמונה נשארים חסויים","רואים שיש תמונה, אך התשובה אינה כוללת את התמונה עצמה או את תוכן הסימן המזהה."],
+ ["A ne peut pas lire la trouvaille de B","Même un sac très ressemblant ne donne aucun droit sur le signalement de l’autre compte.","גם בכיוון השני הגישה נדחית","גם אם התיקים דומים, חשבון A אינו רשאי לקרוא את פרטי המציאה של חשבון B."],
+ ["Retour à la première annonce de A","A peut toujours relire sa déclaration de perte. Les deux demandes restent en attente. Aucun rapprochement automatique n’a été effectué.","חזרה לדיווח הראשון","חשבון A יכול לקרוא שוב את הדיווח שלו. שתי הבקשות ממתינות. לא בוצעה התאמה אוטומטית."]
+];
+const actions=[
+ ["Se connecter avec A","כניסה לחשבון A"],["Tester un envoi vide","בדיקת דיווח ריק"],["Enregistrer la perte","שמירת האבדה"],["Relire avec A","קריאה בחשבון A"],
+ ["Essayer avec B","בדיקה בחשבון B"],["Tester sans connexion","בדיקה ללא התחברות"],["Tester une fausse photo","בדיקת תמונה פגומה"],
+ ["Enregistrer la trouvaille","שמירת המציאה"],["Ajouter l’indice","הוספת סימן מזהה"],["Relire avec B","קריאה בחשבון B"],
+ ["Essayer avec A","בדיקה בחשבון A"],["Retrouver la perte","חזרה לאבדה"]
+];
+const allowedLang=x=>x==="he"||x==="fr";
+let lang="fr";
+try{if(allowedLang(localStorage.getItem("ll-demo-lang")))lang=localStorage.getItem("ll-demo-lang")}catch{}
+const params=new URLSearchParams(location.search);
+const teaching=params.get("oral")==="1";
+const requested=params.get("lang");
+if(allowedLang(requested))lang=requested;
+const tr=k=>words[k]?.[lang==="he"?1:0]??k;
+const write=(id,s)=>{el(id).textContent=s};
+let api, who="", last={code:"",key:"choose",note:"",kind:"",data:null}, recent=[], phase=0, guided=!live,busy=true,blocked=false,dirty=false;
+let lostId="",foundId="",selectedFile=null,guideLang=lang,preview=null;
+const locked=["form","accounts","readline","completion"];
+const get=(id)=>el(id).value.trim();
+const put=(id,x)=>el(id).value=x;
+function sample(k,l=lang){return words[k][l==="he"?1:0]}
+function setId(id){
+ put("rid",id);
+ if(live)try{sessionStorage.setItem("lab-only-report",id)}catch{}
+}
+function fillDefaults(l=lang){
+ put("kind","lost");put("category","bags");put("desc",sample("defaultLost",l));put("label",sample("defaultPlace",l));
+ put("start","2026-12-16T09:00");put("end","");put("place","unknown");put("clue","");put("extra","");
+ setFile(null);changed();dirty=false;
+}
+function changed(){
+ const found=get("kind")==="found";
+ el("clueBox").hidden=!found;el("place").options[0].disabled=found;
+ if(found&&get("place")==="unknown")put("place","approximate");
+ el("label").disabled=get("place")==="unknown"||busy||guided;
+ el("label").classList.toggle("hideValue",get("place")==="unknown");
+ if(!found)put("clue","");
+}
+function setFile(f,image=null){
+ selectedFile=f;preview=image;
+ if(!f)el("file").value="";
+ el("preview").hidden=!image;
+ if(image)el("preview").src=image;else el("preview").removeAttribute("src");
+ el("clear").hidden=!selectedFile||guided;
+ write("fileName",selectedFile?selectedFile.name:tr("photoHint"));
+}
+
+// Four chapters, with three demo actions each. Planning codes identify related work.
+const linkedTasks=["","E4","E2","E1 · E4","E4","E5","E5","E3 · F5","F2 · F3 · F4","F2 · F3","F5","F5","E4 · F4"];
+if(!live)for(const [i,node] of [...el("route").children].entries()){
+ const btn=document.createElement("button");
+ btn.type="button";btn.className="leg";btn.append(...node.childNodes);node.replaceWith(btn);
+ btn.onclick=()=>run(async()=>{
+  stopSound();guided=true;guideLang=lang;recent=[];lostId=foundId="";
+  el("response").open=false;el("job").open=false;
+  for(let n=1;n<=i*3+1;n++){replayStep(n);phase=n}
+ },true);
+}
+function markRoute(){
+ const current=phase?Math.floor((phase-1)/3):0;
+ el("route").setAttribute("aria-label",tr("order"));
+ for(const [i,node] of [...el("route").children].entries()){
+  const done=phase>=3*(i+1);
+  node.classList.toggle("done",done);
+  node.querySelector("i").textContent=done?"✓":String(i+1);
+  if(i===current)node.setAttribute("aria-current","step");else node.removeAttribute("aria-current");
+  if(!live){node.disabled=busy;node.title=tr("jump")}
+  node.setAttribute("aria-label",tr("chapter")+" "+(i+1)+" · "+tr("leg"+i));
+ }
+ write("taskCode",linkedTasks[phase]);
+ el("go").toggleAttribute("data-again",phase===12);
+}
+
+function presentation(){
+ const l=lang==="he"?1:0;
+ document.documentElement.lang=lang;document.documentElement.dir=l?"rtl":"ltr";
+ document.title="LostLink · "+tr("title");
+ for(const e of document.querySelectorAll("[data-t]"))e.textContent=tr(e.dataset.t);
+ for(const language of ["he","fr"]){
+  el(language).setAttribute("aria-pressed",String(lang===language));el(language).classList.toggle("active",lang===language)
+ }
+ el("rid").placeholder=tr("placeholder");
+ el("banner").hidden=live;document.body.classList.toggle("off",!live);
+ write("mode",tr(live?"online":"offline"));write("foot",tr(live?"footLive":"footOff"));write("banner",tr("banner"));
+ if(!selectedFile)write("fileName",tr("photoHint"));
+ write("session",tr(who||"none"));
+ for(const k of ["a","b","out"]){
+  const active=k===(who||"out");
+  el(k).classList.toggle("active",active&&!!who);el(k).setAttribute("aria-pressed",String(active))
+ }
+ markRoute();
+ write("stepCount",phase===0?tr("startGuide"):phase===12?tr("endInfo"):tr("task")+" "+phase+(lang==="he"?" מתוך ":" sur ")+"12");
+ write("stepTitle",phase?steps[phase-1][2*l]:tr("gTitle"));
+ write("guideNote",phase?steps[phase-1][2*l+1]:tr(live?"gInfo":"gInfoOff"));
+ write("go",busy?tr("running"):phase===0?tr(live?"play":"playOff"):phase===12?tr("again"):actions[phase][l]);
+ el("cancel").hidden=!live||!guided;
+ el("dots").hidden=!phase;
+ Array.from(el("dots").children).forEach((node,i)=>node.className=i<phase?"done":i===phase?"here":"");
+ document.body.classList.toggle("guiding",guided);
+ document.body.classList.toggle("stepping",guided&&phase>0);
+ for(const fid of ["start","end"]){
+  const input=el(fid), label=el(fid+"Text");
+  input.hidden=guided;label.hidden=!guided;
+  if(guided)label.textContent=input.value?
+    new Intl.DateTimeFormat(lang==="he"?"he-IL":"fr-FR",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date(input.value)):"—";
+ }
+ for(const id of locked)for(const field of el(id).querySelectorAll("button, input, select"))field.disabled=busy||guided;
+ el("go").disabled=busy||blocked;el("listen").disabled=busy||blocked;
+ el("cancel").disabled=busy||!api;
+ el("clear").hidden=guided||!selectedFile;
+ el("label").disabled=get("place")==="unknown"||busy||guided;
+ el("label").classList.toggle("hideValue",get("place")==="unknown");
+ write("notice",blocked?tr(api||!live?"issue":"noContact"):"");
+ showResult();audioLabel();
+}
+function setLang(l){
+ if(l===lang)return;
+ // Only localize untouched examples. A user's own text and saved data are never translated.
+ if(!dirty&&!phase){
+  if(el("desc").value===tr("defaultLost"))put("desc",sample("defaultLost",l));
+  if(el("label").value===tr("defaultPlace"))put("label",sample("defaultPlace",l));
+ }
+ if(!live&&phase){
+  guideLang=l;
+  if(![2,5,6,11,12].includes(phase))put("desc",sample(phase>=7&&phase<=10?"defaultFound":"defaultLost",l));
+  put("label",sample("defaultPlace",l));
+ }
+ lang=l;try{localStorage.setItem("ll-demo-lang",l)}catch{}
+ presentation();
+}
+function pair(k,v){
+ const d=document.createElement("dt"),x=document.createElement("dd");
+ d.textContent=tr(k);x.dir="auto";x.textContent=v;el("facts").append(d,x);
+}
+function showResult(){
+ const {code,key,note,kind,data}=last;
+ el("answer").dataset.kind=kind||"";
+ write("status",(code?"\u2066"+code+"\u2069 · ":"")+tr(key));write("explain",note?tr(note):"");
+ // The technical view is kept in wire format for both languages.
+ write("raw",data?JSON.stringify(data,null,2):tr("noRaw"));
+ el("facts").replaceChildren();
+ if(data&&data.report_id){
+  if(data.report_type)pair("saved",tr(data.report_type));
+  if(data.description)pair("description",live?data.description:sample(data.report_type==="found"?"defaultFound":"defaultLost",guideLang));
+  if(data.location_label)pair("location",live?data.location_label:sample("defaultPlace",guideLang));
+  if(data.match_status==="pending")pair("match",tr("pending"));
+  if(typeof data.has_photo==="boolean")pair("photoFact",tr(data.has_photo?"yes":"no"));
+  if(data.report_type==="found"||key==="added")pair("needs",tr(data.needs_more_clues?"yes":"no"));
+ }
+ el("completion").hidden=guided||!data?.needs_more_clues||!who||get("rid")!==data?.report_id;
+ const ul=el("recent");ul.replaceChildren();
+ if(!recent.length)ul.textContent=tr("empty");
+ for(const r of recent.slice(0,5)){
+  const li=document.createElement("li"),b=document.createElement("b"),s=document.createElement("span");
+  b.dir="ltr";b.textContent=String(r.code||"·");s.textContent=tr(r.who||"none")+" · "+tr(r.key);li.append(b,s);ul.append(li)
+ }
+}
+function report(key,note="",code="",data=null,kind="ok"){
+ last={key,note,code,data,kind};
+ if(code)recent=[{who,key,code},...recent].slice(0,5);
+ presentation();return last
+}
+function clearPrivate(){
+ fillDefaults(guided?guideLang:lang);el("completion").hidden=true;
+ last={code:"",key:"choose",data:null};el("response").open=false;el("raw").textContent="";el("facts").replaceChildren();
+}
+async function switchTo(name){
+ clearPrivate();who="";presentation();
+ const logout=await fetch("/api/auth/logout",{method:"POST"});
+ if(!logout.ok)throw new Error("logoutFail");
+ if(!name){put("desc","");return report("loggedout");}
+ const r=await fetch("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({email:name+"@example.org",password:"lab-only"})});
+ if(!r.ok)throw new Error("userFail");
+ who=name;return report("login","loginTip")
+}
+function failure(r){
+ const fields=r.fields||{};
+ const detail=fields.photo?"badPhoto":fields.description?"emptyText":fields.location_label||fields.location_kind?"setPlace":fields.event_end||fields.event_start?"time":fields.private_clues?"needClue":"";
+ const errors={
+  login_required:["loginRequired","loginRequiredTip",401],not_found:["denied","deniedTip",404],
+  invalid_fields:["invalid",detail,422],upload_failed:["badFile","badPhoto",""],photo_too_large:["big","photoHint",413],
+  already_completed:["already","",409],save_unconfirmed:["unknownSave","noContact",""],
+  forbidden:["forbidden","",403],too_many_requests:["rate","",429],temporarily_unavailable:["unavailable","noContact",503]
+ };
+ if(r.code==="login_required"){who="";clearPrivate()}
+ const [key,note,code]=errors[r.code]||["unavailable","noContact",""];
+ return report(key,note,code,r,[401,404,422].includes(code)?"warn":"error");
+}
+async function save(){
+ if(!get("start")||!Number.isFinite(new Date(get("start")).valueOf()))return report("invalid","time","",null,"warn");
+ const data={report_type:get("kind"),category_code:get("category"),description:get("desc"),
+  event_start:new Date(get("start")).toISOString(),location_kind:get("place"),
+  location_label:get("place")==="unknown"?null:get("label")};
+ if(get("end"))data.event_end=new Date(get("end")).toISOString();
+ if(data.report_type==="found")data.private_clues=get("clue");
+ const r=await api.saveReport(data,selectedFile);
+ if(!r.ok)return failure(r);
+ setId(r.data.report_id);put("clue","");put("extra","");dirty=false;
+ const needs=r.data.needs_more_clues;
+ return report(needs?"missing":"created",needs?"missingTip":"createdTip",201,r.data)
+}
+async function read(){
+ const id=get("rid");
+ if(!id)return report("needId","","",null,"warn");
+ const r=await fetch("/api/reports/"+encodeURIComponent(id),{cache:"no-store"});
+ const data=await r.json();
+ if(r.status===401){who="";clearPrivate()}
+ const [key,note]=({200:["mine","mineTip"],401:["loginRequired","loginRequiredTip"],404:["denied","deniedTip"],
+   422:["badId","needId"],403:["forbidden",""],429:["rate",""]})[r.status]||["unavailable","noContact"];
+ return report(key,note,r.status,data,r.ok?"ok":"warn")
+}
+async function complete(){
+ if(!get("extra"))return report("needClue","","",null,"warn");
+ const result=await api.completeClues(get("rid"),get("extra"));
+ if(!result.ok)return failure(result);
+ put("extra","");dirty=false;return report("added","addedTip",200,result.data);
+}
+function samplePhoto(){
+ // Draw a plain illustrative backpack locally. No external image, camera or personal photo.
+ const cv=document.createElement("canvas");cv.width=cv.height=160;
+ const c=cv.getContext("2d");
+ c.fillStyle="#ebf6fb";c.fillRect(0,0,160,160);c.strokeStyle="#214269";c.lineWidth=8;
+ c.beginPath();c.arc(80,40,20,Math.PI,0);c.stroke();
+ for(const [x,y,w,h,r,color] of [[30,31,100,114,28,"#19487a"],[37,31,86,110,24,"#3f79be"],[41,85,78,48,14,"#1b5294"],[50,95,60,4,2,"#e3f1ff"],[71,56,18,17,4,"#f6b262"]]){
+  c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()
+ }
+ const url=cv.toDataURL("image/png"),bin=Uint8Array.from(atob(url.split(",")[1]),k=>k.charCodeAt(0));
+ setFile(new File([bin],"demo.png",{type:"image/png"}),url)
+}
+async function checkStep(n){
+ switch(n){
+  case 1:
+   await switchTo("a");setId("");break;
+  case 2:
+   put("desc","");await save();break;
+  case 3:
+   put("desc",sample("defaultLost",guideLang));await save();lostId=get("rid");break;
+  case 4:await read();break;
+  case 5:await switchTo("b");put("desc","");await read();break;
+  case 6:await switchTo("");put("desc","");await read();break;
+  case 7:
+   await switchTo("b");setId("");put("kind","found");changed();put("desc",sample("defaultFound",guideLang));
+   put("start","2026-12-16T11:30");setFile(new File(["demo"],"test.png",{type:"image/png"}));await save();break;
+  case 8:
+   samplePhoto();await save();foundId=get("rid");break;
+  case 9:put("extra",sample("defaultClue",guideLang));await complete();break;
+  case 10:await read();break;
+  case 11:await switchTo("a");put("desc","");await read();break;
+  case 12:setId(lostId);await read();break;
+ }
+ const codes=["","",422,201,200,404,401,422,201,200,200,404,200];
+ const d=last.data;
+ const allowed=last.code===codes[n] && (
+  n===1?who==="a":
+  n===2?!!d?.fields?.description:
+  n===3?!!lostId&&d?.report_type==="lost":
+  n===4||n===12?d?.report_id===lostId&&d?.description===sample("defaultLost",guideLang):
+  n===5||n===6?get("rid")===lostId&&!d?.report_id:
+  n===7?!!d?.fields?.photo:
+  n===8?foundId&&foundId!==lostId&&d?.needs_more_clues===true:
+  n===9?d?.report_id===foundId&&d?.needs_more_clues===false:
+  n===10?d?.report_id===foundId&&d?.has_photo&&d?.needs_more_clues===false&&!Object.hasOwn(d,"private_clues")&&!Object.hasOwn(d,"photo_id"):
+  n===11?get("rid")===foundId&&!d?.report_id:false);
+ if(!allowed)throw new Error("issue")
+}
+function replayStep(n){
+ const row=replay[n-1];if(!row)throw new Error("issue");
+ fillDefaults(guideLang);who=row.who;put("rid",row.id);
+ if([2,5,6,11,12].includes(n))put("desc","");
+ if(n>=7&&n<=10){
+  put("kind","found");changed();put("desc",sample("defaultFound",guideLang));put("start","2026-12-16T11:30");
+  if(n===7)setFile({name:"test.png"});else samplePhoto();
+ }
+ const r=row.result;
+ // Display the example in the selected language. Preserve the original server JSON.
+ report(r.key,r.note,r.code,r.data,r.kind);
+}
+function stopGuide(){
+ stopSound();phase=0;guided=false;blocked=false;clearPrivate();if(who)last={key:"ready"};presentation()
+}
+async function advance(){
+ stopSound();el("job").open=false;
+ if(phase===12&&live&&!window.confirm(tr("confirmRestart")))return;
+ if(phase===0&&live&&dirty&&!window.confirm(tr("resetForm")))return;
+ if(!phase||phase===12){
+  guided=true;phase=0;guideLang=lang;recent=[];lostId=foundId="";el("response").open=false;
+ }
+ const n=phase+1;
+ if(live)await checkStep(n);else replayStep(n);
+ phase=n;el("response").open=false;
+ if(innerWidth<=960)el("guide").scrollIntoView({block:"start"});
+}
+async function run(fn,guide=false){
+ if(busy||(!guide&&(!live||guided)))return;
+ if(!guide)stopSound();
+ busy=true;presentation();
+ try{await fn()}
+ catch(error){
+  if(guide)blocked=true;
+  if(error.message!=="issue")report(["userFail","logoutFail"].includes(error.message)?error.message:"unavailable","noContact","",null,"error")
+ }finally{
+  busy=false;presentation();
+  if(!guide&&innerWidth<=960&&[save,read,complete].includes(fn))el("right").scrollIntoView({block:"start"});
+ }
+}
+for(let i=0;i<12;i++)el("dots").append(document.createElement("i"));
+for(const l of ["he","fr"])el(l).onclick=()=>setLang(l);
+el("a").onclick=()=>run(()=>switchTo("a"));
+el("b").onclick=()=>run(()=>switchTo("b"));
+el("out").onclick=()=>run(()=>switchTo(""));
+el("kind").onchange=el("place").onchange=changed;
+el("form").oninput=()=>dirty=true;
+el("extra").oninput=()=>dirty=true;
+el("file").onchange=()=>setFile(el("file").files[0]||null);
+el("clear").onclick=()=>setFile(null);
+el("rid").oninput=()=>{el("completion").hidden=true;put("extra","");last={key:get("rid")?"read":"needId"};showResult()};
+el("form").onsubmit=e=>{e.preventDefault();run(save)};
+el("read").onclick=()=>run(read);
+el("add").onclick=()=>run(complete);
+el("go").onclick=()=>run(advance,true);
+el("cancel").onclick=stopGuide;
+if(tracks){
+ el("spoken").hidden=false;
+ el("listen").onclick=async()=>{
+  if(track&&!track.paused){track.pause();audioLabel();return}
+  if(!track||track.ended){
+   track=new Audio("data:audio/mpeg;base64,"+tracks[phase]);
+   track.onended=audioLabel;track.onpause=audioLabel;
+  }
+  try{await track.play();audioLabel()}catch{write("listenHelp",tr("unavailable"))}
+ };
+}
+fillDefaults();presentation();
+if(live){
+ try{
+  api=await import("/reportsApi.js");
+  const session=await fetch("/api/auth/session",{cache:"no-store"});
+  if(session.ok){const info=await session.json();who=info.user.id.startsWith("a")?"a":"b";last={key:"ready"}}
+  else if(session.status!==401)throw new Error("session");
+  try{put("rid",sessionStorage.getItem("lab-only-report")||"")}catch{}
+ }catch{
+  blocked=true;guided=true;last={key:"unavailable",note:"noContact",kind:"error"};
+ }
+}
+busy=false;presentation();
+</script>
+</body>
+</html>

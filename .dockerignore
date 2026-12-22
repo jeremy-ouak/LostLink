@@ -1,0 +1,10 @@
+**
+!backend/
+!backend/*.py
+!backend/requirements.txt
+!lab/
+!lab/server.py
+!lab/demo.html
+!frontend/
+!frontend/src/
+!frontend/src/reportsApi.js
