@@ -216,6 +216,7 @@ footer{margin-top:16px;font-size:14px;color:var(--muted);text-align:center;paddi
   <div id="readline"><label><span data-t="number"></span><input dir="ltr" id="rid" autocomplete="off" spellcheck="false"></label><button id="read" data-t="read"></button></div>
   <div id="answer" role="status"><div id="status"></div><div id="explain"></div></div>
   <dl id="facts"></dl>
+  <button id="seeSummaries" hidden data-t="seeSummaries"></button>
   <div id="completion" hidden><label><span data-t="addClue"></span><input id="extra" dir="auto" autocomplete="off" maxlength="1000"></label><button class="primary" id="add" data-t="complete"></button></div>
   <details id="response"><summary data-t="technical"></summary><pre id="raw" dir="ltr"></pre></details>
   <h3 data-t="history"></h3><ul id="recent"></ul>
@@ -526,6 +527,13 @@ const params=new URLSearchParams(location.search);
 const teaching=params.get("oral")==="1";
 const requested=params.get("lang");
 if(allowedLang(requested))lang=requested;
+Object.assign(words,{
+ tasksFooter:["Tests des annonces et des résumés en local. La recherche automatique reste à faire.","בדיקות מקומיות של דיווחים ותקצירים. החיפוש האוטומטי טרם מומש."],
+ foundPreview:["Résumé de la trouvaille","תקציר המציאה"],
+ authorized:["Trouvailles autorisées","תקצירי מציאות שאושרו"],
+ noSummary:["Aucune pour cette perte","אין תקציר מאושר לאבדה זו"],
+ seeSummaries:["Actualiser les résumés","רענון התקצירים"]
+});
 const tr=k=>words[k]?.[lang==="he"?1:0]??k;
 const write=(id,s)=>{el(id).textContent=s};
 let api, who="", last={code:"",key:"choose",note:"",kind:"",data:null}, recent=[], phase=0, guided=!live,busy=true,blocked=false,dirty=false;
@@ -648,7 +656,10 @@ function pair(k,v){
  d.textContent=tr(k);x.dir="auto";x.textContent=v;el("facts").append(d,x);
 }
 function showResult(){
- const {code,key,note,kind,data}=last;
+ const {code,key,note,kind,data,cards}=last;
+ const refresh=el("seeSummaries");
+ refresh.hidden=!(live&&guided&&phase===12&&who==="a"&&lostId);
+ refresh.disabled=busy;
  el("answer").dataset.kind=kind||"";
  write("status",(code?"\u2066"+code+"\u2069 · ":"")+tr(key));write("explain",note?tr(note):"");
  // The technical view is kept in wire format for both languages.
@@ -657,6 +668,9 @@ function showResult(){
  if(data&&data.report_id){
   if(data.report_type)pair("saved",tr(data.report_type));
   if(data.description)pair("description",live?data.description:sample(data.report_type==="found"?"defaultFound":"defaultLost",guideLang));
+  const caption=x=>tr("found")+" · "+x.category_code;
+  if(data.summary)pair("foundPreview",caption(data.summary));
+  if(cards)pair("authorized",cards.length?cards.map(caption).join(", "):tr("noSummary"));
   if(data.location_label)pair("location",live?data.location_label:sample("defaultPlace",guideLang));
   if(data.match_status==="pending")pair("match",tr("pending"));
   if(typeof data.has_photo==="boolean")pair("photoFact",tr(data.has_photo?"yes":"no"));
@@ -723,6 +737,14 @@ async function read(){
  if(r.status===401){who="";clearPrivate()}
  const [key,note]=({200:["mine","mineTip"],401:["loginRequired","loginRequiredTip"],404:["denied","deniedTip"],
    422:["badId","needId"],403:["forbidden",""],429:["rate",""]})[r.status]||["unavailable","noContact"];
+ if(r.ok&&data?.report_type==="lost"){
+  const cards=await api.loadFoundSummaries(id);
+  if(!cards.ok)return failure(cards);
+  const result=report(key,note,r.status,data,"ok");
+  result.cards=cards.data.summaries;
+  showResult();
+  return result
+ }
  return report(key,note,r.status,data,r.ok?"ok":"warn")
 }
 async function complete(){
@@ -833,6 +855,7 @@ el("rid").oninput=()=>{el("completion").hidden=true;put("extra","");last={key:ge
 el("form").onsubmit=e=>{e.preventDefault();run(save)};
 el("read").onclick=()=>run(read);
 el("add").onclick=()=>run(complete);
+el("seeSummaries").onclick=()=>run(async()=>{setId(lostId);await read()},true);
 el("go").onclick=()=>run(advance,true);
 el("cancel").onclick=stopGuide;
 if(tracks){

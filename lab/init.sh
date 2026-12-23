@@ -3,4 +3,5 @@ set -e
 cd /work
 psql -X -U postgres -d lostlink_e1_sandbox -v ON_ERROR_STOP=1 \
   -f database/tests/e1_local.sql -f database/002_private_images.sql \
-  -f database/003_report_details.sql -f database/tests/report_checks.sql
+  -f database/003_report_details.sql -f database/004_found_summaries.sql \
+  -f database/tests/report_checks.sql -f database/tests/summary_checks.sql
