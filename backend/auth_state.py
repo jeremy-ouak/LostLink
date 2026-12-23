@@ -1,6 +1,7 @@
 """Short-lived state for the single Uvicorn process used by LostLink locally."""
 
 import secrets
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from hashlib import sha256
 from threading import Lock
@@ -27,14 +28,18 @@ class TemporaryStore[T]:
         self._rows: dict[bytes, tuple[float, T]] = {}
         self._lock = Lock()
         self._limit = limit
+        self._busy: set[bytes] = set()
 
-    def put(self, value: T, ttl: int) -> str | None:
+    def put(self, value: T, ttl: int, *, replace: str | None = None) -> str | None:
         with self._lock:
             now = monotonic()
             self._rows = {k: v for k, v in self._rows.items() if v[0] > now}
-            if len(self._rows) >= self._limit:
+            old_key = sha256(replace.encode()).digest() if replace else None
+            if len(self._rows) >= self._limit and old_key not in self._rows:
                 return None
             handle = secrets.token_urlsafe(32)
+            if old_key is not None:
+                self._rows.pop(old_key, None)
             self._rows[sha256(handle.encode()).digest()] = (now + ttl, value)
             return handle
 
@@ -50,3 +55,20 @@ class TemporaryStore[T]:
             if consume or expired:
                 del self._rows[key]
             return None if expired else row[1]
+
+    @contextmanager
+    def claim(self, handle: str):
+        """Serialize exchange per pending signup without locking unrelated browsers."""
+        key = sha256(handle.encode()).digest()
+        with self._lock:
+            acquired = key in self._rows and key not in self._busy
+            if acquired:
+                self._busy.add(key)
+        if not acquired:
+            yield None
+            return
+        try:
+            yield self.get(handle)
+        finally:
+            with self._lock:
+                self._busy.discard(key)

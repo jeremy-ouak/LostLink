@@ -12,6 +12,7 @@ import httpx
 from fastapi import FastAPI
 
 from registration import create_registration_router
+from session_access import SessionAccess
 
 SITE = "http://localhost:5173"
 PROVIDER = "https://auth.example.invalid"
@@ -45,12 +46,15 @@ def confirmed():
 class RegistrationFlowTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         app = FastAPI()
-        app.include_router(create_registration_router(PROVIDER, "offline"))
+        app.include_router(create_registration_router(SessionAccess(PROVIDER, "offline")))
         # Fail if a new synchronous HTTP operation bypasses the simulated POST.
         self.external = self.enterContext(patch(
             "httpx.Client.send", side_effect=AssertionError("Unexpected provider request")
         ))
         self.post = self.enterContext(patch("registration.httpx.post"))
+        self.enterContext(patch(
+            "session_access.httpx.get", return_value=httpx.Response(200, json=confirmed().json()["user"])
+        ))
 
         async def new_browser():
             return await self.enterAsyncContext(httpx.AsyncClient(
