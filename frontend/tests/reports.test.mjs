@@ -4,7 +4,9 @@ import { saveReport, completeClues } from "../src/reportsApi.js";
 
 const input = { report_type: "lost", category_code: "bags", description: "demo",
   event_start: "2026-12-16T10:00:00+02:00", location_kind: "unknown" };
-const ack = { report_id: "ref", report_type: "lost", status: "pending_match",
+const id = "10000000-0000-4000-8000-000000000001";
+const summary = { report_type: "found", category_code: "bags" };
+const ack = { report_id: id, report_type: "lost", status: "pending_match",
   match_status: "pending", needs_more_clues: false };
 function mock(t, handler) {
   const before = globalThis.fetch;
@@ -28,7 +30,7 @@ test("separate file and found reminder", async (t) => {
   let body;
   mock(t, async (_, opts) => {
     body = opts.body;
-    return Response.json({ ...ack, report_type: "found", needs_more_clues: true }, {status:201});
+    return Response.json({ ...ack, summary, report_type: "found", needs_more_clues: true }, {status:201});
   });
   const result = await saveReport({ ...input, report_type: "found", location_kind: "known",
     location_label: "Campus" }, new Blob(["abc"], { type: "image/png" }));
@@ -55,16 +57,16 @@ test("no retry after an ambiguous result", async (t) => {
   assert.equal(calls, 1);
 });
 test("a partial receipt is never a success", async (t) => {
-  mock(t, async () => Response.json({report_id:"x", needs_more_clues:false}));
+  mock(t, async () => Response.json({report_id:id, needs_more_clues:false}, {status:201}));
   assert.equal((await saveReport(input)).ok, false);
 });
 test("complement sends only the clue and drops private fields", async (t) => {
   let received;
   mock(t, async (path, opt) => {
     received = {path, body: JSON.parse(opt.body)};
-    return Response.json({report_id:"ref", needs_more_clues:false, original:"private"});
+    return Response.json({report_id:id, needs_more_clues:false, original:"private"});
   });
-  assert.deepEqual(await completeClues("ref","note"),
-    { ok: true, data:{report_id:"ref", needs_more_clues:false} });
-  assert.deepEqual(received, {path:"/api/reports/ref/clues", body:{private_clues:"note"}});
+  assert.deepEqual(await completeClues(id,"note"),
+    { ok: true, data:{report_id:id, needs_more_clues:false} });
+  assert.deepEqual(received, {path:`/api/reports/${id}/clues`, body:{private_clues:"note"}});
 });

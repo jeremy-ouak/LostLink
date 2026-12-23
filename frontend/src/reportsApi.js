@@ -1,23 +1,36 @@
-// Shared by the lost and found forms. Send the browser session, never a user ID.
+// Shared by the lost and found forms. The server decides ownership and visibility.
 const fields = ["report_type", "category_code", "event_start", "event_end",
   "location_kind", "location_label", "description", "private_clues"];
 
-async function send(path, options) {
+const validId = value => typeof value === "string" &&
+  /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(value);
+
+const httpErrors = {
+  400: "upload_failed", 401: "login_required", 403: "forbidden",
+  404: "not_found", 409: "already_completed", 411: "upload_failed",
+  413: "photo_too_large", 422: "invalid_fields", 429: "too_many_requests",
+  502: "save_unconfirmed", 503: "temporarily_unavailable",
+};
+
+function summaryOf(item) {
+  const code = item?.category_code;
+  if (item?.report_type !== "found" || typeof code !== "string" ||
+      !/^[a-z0-9_-]{1,40}$/.test(code)) return null;
+  return { report_type: "found", category_code: code };
+}
+
+async function send(path, options, expectedStatus) {
   try {
     const response = await fetch(path, {
-      method: "POST", cache: "no-store", credentials: "same-origin", ...options,
+      method: "POST", cache: "no-store", credentials: "same-origin", redirect: "error", ...options,
     });
-    const result = await response.json().catch(() => ({}));
+    const result = await response.json().catch(() => null);
     if (!response.ok) {
-      const code = ({
-        400: "upload_failed", 401: "login_required", 403: "forbidden",
-        404: "not_found", 409: "already_completed", 411: "upload_failed",
-        413: "photo_too_large", 422: "invalid_fields", 429: "too_many_requests",
-        502: "save_unconfirmed", 503: "temporarily_unavailable",
-      })[response.status] ?? "save_unconfirmed";
+      const code = httpErrors[response.status] ?? "save_unconfirmed";
       return { ok: false, code, fields: response.status === 422 ? result?.fields ?? {} : {} };
     }
-    if (!result?.report_id || typeof result.needs_more_clues !== "boolean") {
+    if (response.status !== expectedStatus || !validId(result?.report_id) ||
+        typeof result.needs_more_clues !== "boolean") {
       return { ok: false, code: "save_unconfirmed" };
     }
     return { ok: true, data: result };
@@ -30,26 +43,61 @@ async function send(path, options) {
 export async function saveReport(values, photo = null, signal) {
   const body = new FormData();
   const data = Object.fromEntries(fields
-    .filter((k) => values[k] !== undefined && values[k] !== "")
-    .map((k) => [k, values[k]]));
+    .filter(k => values[k] !== undefined && values[k] !== "")
+    .map(k => [k, values[k]]));
   body.append("data", JSON.stringify(data));
   if (photo != null) body.append("photo", photo, "upload");
-  const result = await send("/api/reports", { body, signal });
+  const result = await send("/api/reports", { body, signal }, 201);
   if (!result.ok) return result;
   const { report_id, report_type, status, match_status, needs_more_clues } = result.data;
-  if (report_type !== values.report_type || status !== "pending_match" || match_status !== "pending") {
+  const expectedReminder = data.report_type === "found" &&
+    !(typeof data.private_clues === "string" && data.private_clues.trim());
+  if (!["lost", "found"].includes(report_type) || report_type !== data.report_type ||
+      status !== "pending_match" || match_status !== "pending" ||
+      needs_more_clues !== expectedReminder) {
     return { ok: false, code: "save_unconfirmed" };
   }
-  return { ok: true, data: { report_id, report_type, status, match_status, needs_more_clues } };
+  const receipt = { report_id, report_type, status, match_status, needs_more_clues };
+  if (report_type === "found") {
+    const summary = summaryOf(result.data.summary);
+    if (!summary || typeof data.category_code !== "string" || summary.category_code !== data.category_code.trim()) {
+      return { ok: false, code: "save_unconfirmed" };
+    }
+    receipt.summary = summary;
+  }
+  return { ok: true, data: receipt };
 }
 
 export async function completeClues(id, private_clues, signal) {
-  const result = await send("/api/reports/" + encodeURIComponent(id) + "/clues", {
+  if (!validId(id)) return { ok: false, code: "invalid_fields" };
+  const result = await send("/api/reports/" + id + "/clues", {
     headers: { "Content-Type": "application/json" }, body: JSON.stringify({ private_clues }), signal,
-  });
+  }, 200);
   if (!result.ok) return result;
   if (result.data.report_id !== id || result.data.needs_more_clues !== false) {
     return { ok: false, code: "save_unconfirmed" };
   }
   return { ok: true, data: { report_id: id, needs_more_clues: false } };
+}
+
+// Use the signed-in user's own loss ID. Never send a find ID or an account ID.
+export async function loadFoundSummaries(lossId, signal) {
+  if (!validId(lossId)) return { ok: false, code: "invalid_fields" };
+  const failed = { ok: false, code: "temporarily_unavailable" };
+  try {
+    const response = await fetch("/api/reports/" + lossId + "/found-summaries", {
+      method: "GET", credentials: "same-origin", cache: "no-store", redirect: "error", signal,
+    });
+    if (response.status !== 200) {
+      return [401, 403, 404, 422, 429].includes(response.status)
+        ? { ok: false, code: httpErrors[response.status] } : failed;
+    }
+    const result = await response.json();
+    if (!Array.isArray(result?.summaries)) return failed;
+    const summaries = result.summaries.map(summaryOf);
+    if (summaries.includes(null)) return failed;
+    return { ok: true, data: { summaries } };
+  } catch {
+    return failed;
+  }
 }

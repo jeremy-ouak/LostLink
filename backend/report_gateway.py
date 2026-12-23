@@ -1,4 +1,5 @@
 """Only called through SessionAccess.private_router. Supabase acts as this user."""
+import re
 from uuid import UUID
 
 import httpx
@@ -62,7 +63,13 @@ def details(result, report_id):
         return unavailable()
     if any(v is not None and not isinstance(v, (str, bool)) for k, v in result.items() if k in keys):
         return unavailable()
-    return {key: result[key] for key in keys}
+    data = {key: result[key] for key in keys}
+    if data["report_type"] == "found":
+        summary = found_summary(data)
+        if summary is None:
+            return unavailable()
+        data["summary"] = summary
+    return data
 
 
 def receipt(result, data):
@@ -75,6 +82,34 @@ def receipt(result, data):
     expected = {"report_id": report_id, "report_type": data.report_type,
                 "status": "pending_match", "match_status": "pending",
                 "needs_more_clues": data.report_type == "found" and not data.private_clues}
-    if not all(result.get(k) == v for k, v in expected.items()):
+    if not isinstance(result.get("needs_more_clues"), bool) or any(
+        result.get(key) != value for key, value in expected.items()
+    ):
         return unavailable()
+    if data.report_type == "found":
+        # Use the server-validated category only after a confirmed create.
+        expected["summary"] = {"report_type": "found", "category_code": data.category_code}
     return expected
+
+
+def found_summary(item):
+    """Only two fields may cross the account boundary, including in future RPC versions."""
+    if not isinstance(item, dict) or item.get("report_type") != "found":
+        return None
+    code = item.get("category_code")
+    if not isinstance(code, str) or not re.fullmatch(r"[a-z0-9_-]{1,40}", code):
+        return None
+    return {"report_type": "found", "category_code": code}
+
+
+def summaries(result, loss_id):
+    if isinstance(result, JSONResponse):
+        return result
+    if result is None:
+        raise HTTPException(404)
+    if result.get("loss_id") != str(loss_id) or not isinstance(result.get("summaries"), list):
+        return unavailable()
+    items = [found_summary(item) for item in result["summaries"]]
+    if None in items:
+        return unavailable()
+    return {"summaries": items}
