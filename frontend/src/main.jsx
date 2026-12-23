@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  Backpack, Check, CircleAlert, CircleHelp, Headphones, Info, KeyRound,
+  Backpack, Check, CircleAlert, CircleHelp, CircleUserRound, Headphones, Info, KeyRound,
   Package, PackageCheck, RefreshCw, RotateCcw, Search, Tag, X
 } from "lucide-react";
 import { loadOptions, paths } from "./api.js";
@@ -9,6 +9,7 @@ import logo from "./link.svg";
 import map from "./map.svg";
 import "@fontsource-variable/heebo";
 import "./styles.css";
+import AccountGate from "./AccountGate.jsx";
 
 const icons = {
   lost: Search, found: PackageCheck, bags: Backpack,
@@ -99,7 +100,7 @@ function Options({ source, group, value, onChange, disabled = false }) {
   );
 }
 
-function App() {
+function Home({ personal = false }) {
   const types = useOptions(paths.types);
   const categories = useOptions(paths.categories);
   const [type, setType] = useState(null);
@@ -119,10 +120,15 @@ function App() {
           </div>
           <span className="tagline">אבדות ומציאות</span>
         </div>
-        <Help />
+        <div className="account-nav">
+          {personal ? <span className="account-label">
+            <CircleUserRound size={19} aria-hidden="true" /> האזור האישי
+          </span> : <a className="account-link" href="/">הרשמה</a>}
+          <Help />
+        </div>
       </div>
     </header>
-    <main>
+    <main data-screen={personal ? "S02" : "demo"}>
       <div className="hero">
         <div className="wrap intro">
           <div>
@@ -163,4 +169,9 @@ function App() {
   </>;
 }
 
-createRoot(document.getElementById("root")).render(<App />);
+// The public demo uses only the two public lists, never account data.
+createRoot(document.getElementById("root")).render(
+  window.location.pathname === "/demo"
+    ? <Home />
+    : <AccountGate><Home personal /></AccountGate>
+);
