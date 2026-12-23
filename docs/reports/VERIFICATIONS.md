@@ -48,7 +48,7 @@ docker compose exec -T frontend node smoke.mjs
 docker compose exec -T backend python -B tests/check_isolation.py --status
 ```
 
-Depuis le site http://localhost:5173, connecter un compte de test confirmé. Si les écrans de David ne sont pas encore branchés, ouvrir http://localhost:8000/docs dans le même navigateur, POST /api/reports, Try it out. Coller le contenu de docs/e1/lost.request.json dans data, avec DEMO74 dans description. Laisser la photo absente en décochant Send empty value si la case existe. Cliquer sur Execute une seule fois et relever le report_id localement. Pour la vérification B5, fournir l’identifiant et le marqueur à Jérémie par le canal de test de l’équipe. Les identifiants du laboratoire ne fonctionneront pas sur le projet partagé.
+Depuis le site http://localhost:5173, connecter un compte de test confirmé. Dans l’écran personnel, sélectionner le type et la catégorie puis remplir le formulaire de David. Effectuer d’abord les scénarios de test dans le laboratoire isolé. Pour tester directement les routes du backend en complément de l’interface, ouvrir http://localhost:8000/docs dans le même navigateur et utiliser POST /api/reports. Coller le contenu de docs/e1/lost.request.json dans data, avec DEMO74 dans description. Laisser la photo absente en décochant Send empty value si la case existe. Cliquer sur Execute une seule fois et relever le report_id localement. Pour la vérification B5, fournir l’identifiant et le marqueur à Jérémie par le canal de test de l’équipe. Les identifiants du laboratoire ne fonctionneront pas sur le projet partagé.
 
 ```powershell
 docker compose exec backend python -B tests/check_isolation.py

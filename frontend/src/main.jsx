@@ -10,6 +10,7 @@ import map from "./map.svg";
 import "@fontsource-variable/heebo";
 import "./styles.css";
 import AccountGate from "./AccountGate.jsx";
+import ReportForm from "./ReportForm.jsx";
 
 const icons = {
   lost: Search, found: PackageCheck, bags: Backpack,
@@ -40,7 +41,7 @@ function useOptions(path) {
   return { ...result, retry: () => setAttempt(previous => previous + 1) };
 }
 
-function Help() {
+function Help({ personal = false }) {
   const dialog = useRef(null);
   return <>
     <button type="button" className="help" onClick={() => dialog.current.showModal()}>
@@ -56,7 +57,9 @@ function Help() {
         <li>בחרו את הקטגוריה המתאימה לחפץ.</li>
         <li>בדקו את הבחירה בתחתית המסך. אפשר להתחיל מחדש בכל רגע.</li>
       </ol>
-      <p>בשלב זה לא נשלח דיווח והבחירה נמחקת ברענון הדף.</p>
+      <p>{personal
+        ? "לאחר בחירת סוג וקטגוריה אפשר למלא טופס ולשמור דיווח בחשבון המחובר. בדיווח מציאה ניתן להוסיף סימני זיהוי חסויים."
+        : "זוהי הדגמה בלבד: אפשר לבחור סוג דיווח וקטגוריה, אך לא ניתן לשלוח או לשמור דיווח."}</p>
     </dialog>
   </>;
 }
@@ -127,7 +130,7 @@ function Home({ personal = false, onLogout }) {
             <a className="account-link" href="/login">כניסה</a>
             <a className="account-link" href="/">הרשמה</a>
           </>}
-          <Help />
+          <Help personal={personal} />
           {personal && <button className="account-logout" type="button"
             aria-label="יציאה מהחשבון" title="יציאה מהחשבון" onClick={onLogout}>
             <LogOut size={18} aria-hidden="true" />
@@ -160,12 +163,15 @@ function Home({ personal = false, onLogout }) {
           <Options source={categories} group="categories" value={category}
             disabled={!type} onChange={setCategory} />
         </section>
+        {personal && type && category && <ReportForm
+          key={`${type.code}-${category.code}`}
+          type={type} category={category} onBack={() => setCategory(null)} />}
         <div className="result">
           <div role="status">
             {type && category && <strong>{type.label_he} · {category.label_he}</strong>}
             <div className="note">
               <Info size={17} aria-hidden="true" />
-              <span>{personal ? "בשלב זה הבחירה זמנית ולא נשלח דיווח."
+              <span>{personal ? (type && category ? "השלימו את הטופס כדי לשמור את הדיווח בחשבונכם." : "הבחירה תוביל לטופס דיווח לאחר בחירת סוג וקטגוריה.")
                 : "מסך הדגמה בלבד. הבחירה אינה נשמרת ולא נשלח דיווח."}</span>
             </div>
           </div>
