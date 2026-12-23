@@ -1,0 +1,18 @@
+services:
+  check:
+    image: postgres:16
+    user: postgres
+    network_mode: none
+    working_dir: /work
+    volumes:
+      - ..:/work/database:ro
+      - ../../docs/e1:/work/docs/e1:ro
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        export PGHOST=/tmp PGUSER=postgres
+        initdb -D /tmp/e1-data --no-locale -E UTF8 -A trust >/dev/null
+        pg_ctl -D /tmp/e1-data -l /tmp/e1.log -o "-c listen_addresses='' -k /tmp" -w start
+        createdb lostlink_e1_sandbox
+        psql -X -d lostlink_e1_sandbox -f database/tests/e1_local.sql
+        pg_ctl -D /tmp/e1-data -m fast -w stop

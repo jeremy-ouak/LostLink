@@ -1,0 +1,9 @@
+services:
+  backend:
+    build: ../backend
+    network_mode: none
+    command: ["python", "-B", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py", "-v"]
+  frontend:
+    build: ../frontend
+    network_mode: none
+    command: ["npm", "test"]

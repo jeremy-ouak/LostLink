@@ -5,6 +5,7 @@ from fastapi import FastAPI, HTTPException
 
 from logout import create_logout_router
 from registration import create_registration_router
+from reports import create_reports_router
 from session_access import SessionAccess
 
 app = FastAPI(title="LostLink")
@@ -16,6 +17,7 @@ publishable_key = os.environ["SUPABASE_PUBLISHABLE_KEY"]
 access = SessionAccess(supabase_url, publishable_key)
 app.include_router(create_registration_router(access))
 app.include_router(create_logout_router(access))
+app.include_router(create_reports_router(access))
 
 
 def read_labels(table: str, columns: str):
