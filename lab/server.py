@@ -26,7 +26,7 @@ USERS = {"a@example.org": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
          "b@example.org": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"}
 ORIGIN = "http://127.0.0.1:5180"
 FAKE = "https://local.invalid"
-ALLOWED = {"ll_create_report", "ll_create_with_photo", "ll_report_details", "ll_add_clues"}
+ALLOWED = {"ll_create_report", "ll_create_with_photo", "ll_report_details", "ll_add_clues", "ll_found_summaries"}
 
 
 def run_rpc(name, params, user_id):
