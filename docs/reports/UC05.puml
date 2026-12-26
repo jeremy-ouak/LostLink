@@ -29,7 +29,7 @@ endif
 :Enregistrer en une transaction la fiche, la photo privée
 éventuelle, les indices séparés et une demande en attente;
 if (Écriture confirmée ?) then (oui)
- :Confirmer sans original ni indice;
+ :Confirmer la création et préparer le résumé\n(type et catégorie uniquement);
 else (non)
  :Annuler la transaction;
  stop
@@ -40,5 +40,17 @@ if (Indices absents ?) then (oui)
  :Ajouter les indices plus tard avant vérification;
 endif
 :Consulter sa fiche et le statut du rapprochement;
+|Déclarant de la perte|
+:Consulter les résumés liés à sa perte;
+|Serveur|
+if (Session et perte active du demandeur ?) then (oui)
+ if (Autorisation pour cette paire active\nde comptes différents ?) then (oui)
+  :Renvoyer le type et la catégorie;
+ else (non)
+  :Renvoyer une liste vide;
+ endif
+else (non)
+ :Refuser la lecture;
+endif
 stop
 @enduml

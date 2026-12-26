@@ -10,7 +10,7 @@ from starlette.exceptions import HTTPException as StarletteError
 from starlette.requests import ClientDisconnect
 
 from report_fields import parse_fields
-from report_gateway import details, invalid, receipt, rpc, unavailable
+from report_gateway import details, invalid, receipt, rpc, summaries, unavailable
 from report_photo import MAX_FILE, normalize_photo
 
 MULTIPART = {"requestBody": {"required": True, "content": {
@@ -70,6 +70,12 @@ def create_reports_router(access):
     def read(report_id: UUID, request: Request):
         result = rpc(access, request, "ll_report_details", {"p_report_id": str(report_id)})
         return details(result, report_id)
+
+    @router.get("/{loss_id}/found-summaries")
+    def read_summaries(loss_id: UUID, request: Request):
+        """Approved finds for the signed-in caller's own active loss."""
+        result = rpc(access, request, "ll_found_summaries", {"p_loss_id": str(loss_id)})
+        return summaries(result, loss_id)
 
     @router.post("/{report_id}/clues")
     def complete(report_id: UUID, data: ClueInput, request: Request):
