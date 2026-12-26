@@ -9,3 +9,9 @@
 !frontend/
 !frontend/src/
 !frontend/src/reportsApi.js
+!worker/
+!worker/report_jobs.py
+!lab/check_jobs.py
+!lab/simulated_engine.py
+!lab/sprint2/
+!lab/sprint2/**
