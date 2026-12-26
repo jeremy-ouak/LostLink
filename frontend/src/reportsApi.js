@@ -101,3 +101,55 @@ export async function loadFoundSummaries(lossId, signal) {
     return failed;
   }
 }
+
+// US06. Call with the current view's AbortSignal. Discard data on account change.
+const unreadable = () => ({ ok: false, code: "temporarily_unavailable" });
+async function readOwner(suffix, signal, parse) {
+  try {
+    const r = await fetch("/api/reports" + suffix, {
+      method: "GET", credentials: "same-origin", cache: "no-store", redirect: "error", signal,
+    });
+    if (r.status !== 200) return [401, 403, 404, 422, 429].includes(r.status)
+      ? { ok: false, code: httpErrors[r.status] } : unreadable();
+    const data = parse(await r.json());
+    return data && !signal?.aborted ? { ok: true, data } : unreadable();
+  } catch {
+    return unreadable();
+  }
+}
+
+function card(row) {
+  if (!validId(row?.report_id) || !["lost", "found"].includes(row.report_type) ||
+      !["pending_match", "searching", "awaiting_return", "cancelled", "returned"].includes(row.status) ||
+      !["pending", "processing", "completed", "failed"].includes(row.match_status) ||
+      typeof row.category_code !== "string" || !/^[a-z0-9_-]{1,40}$/.test(row.category_code) ||
+      typeof row.event_start !== "string" || !Number.isFinite(Date.parse(row.event_start))) return null;
+  const { report_id, report_type, category_code, event_start, status, match_status } = row;
+  return { report_id, report_type, category_code, event_start, status, match_status };
+}
+
+export function loadMyReports(signal) {
+  return readOwner("", signal, payload => {
+    if (!Array.isArray(payload?.reports)) return null;
+    const reports = payload.reports.map(card);
+    return reports.includes(null) ? null : { reports };
+  });
+}
+
+export async function loadReport(id, signal) {
+  if (!validId(id)) return { ok: false, code: "invalid_fields" };
+  return readOwner("/" + id, signal, row => {
+    const base = card(row);
+    if (!base || base.report_id !== id || typeof row.needs_more_clues !== "boolean" ||
+        typeof row.has_photo !== "boolean" || !Array.isArray(row.allowed_actions) ||
+        !["event_end", "description", "location_label", "location_kind"]
+          .every(k => row[k] === null || typeof row[k] === "string")) return null;
+    const { needs_more_clues, event_end, description, location_kind, location_label, has_photo } = row;
+    const permitted = base.report_type === "lost" ? "read_summaries" :
+      needs_more_clues ? "complete_clues" : null;
+    const allowed_actions = ["pending_match", "searching"].includes(base.status) &&
+      permitted && row.allowed_actions.includes(permitted) ? [permitted] : [];
+    return { ...base, needs_more_clues, event_end, description, location_kind, location_label,
+      has_photo, allowed_actions };
+  });
+}

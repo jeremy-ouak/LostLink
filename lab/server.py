@@ -10,6 +10,7 @@ from psycopg import sql
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
+from starlette.staticfiles import StaticFiles
 import uvicorn
 
 import logout
@@ -26,7 +27,7 @@ USERS = {"a@example.org": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
          "b@example.org": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"}
 ORIGIN = "http://127.0.0.1:5180"
 FAKE = "https://local.invalid"
-ALLOWED = {"ll_create_report", "ll_create_with_photo", "ll_report_details", "ll_add_clues", "ll_found_summaries"}
+ALLOWED = {"ll_my_reports", "ll_create_report", "ll_create_with_photo", "ll_report_details", "ll_add_clues", "ll_found_summaries"}
 
 
 def run_rpc(name, params, user_id):
@@ -91,7 +92,13 @@ def index():
 
 @app.get("/reportsApi.js")
 def client_module():
-    return FileResponse(ROOT / "reportsApi.js", media_type="text/javascript")
+    path = ROOT / "reportsApi.js"
+    if os.getenv("LL_LAB_NATIVE") == "yes":
+        path = ROOT.parent / "frontend/src/reportsApi.js"
+    return FileResponse(path, media_type="text/javascript")
+
+
+app.mount("/sprint2", StaticFiles(directory=ROOT / "sprint2", html=True), name="sprint2")
 
 
 if __name__ == "__main__":

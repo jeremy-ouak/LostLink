@@ -1,0 +1,18 @@
+E1_LOCAL_OK
+JOB_UPGRADE_OK
+REPORTS_SQL_OK
+SUMMARY_SQL_OK
+SITE_RESOURCES_OK
+CLAIM_OK 2 processes -> 1 empty, 1 idle
+OWNER_OK pending_match A/B 200 cross 404 guest 401
+OWNER_OK searching A/B 200 cross 404 guest 401
+OWNER_OK awaiting_return A/B 200 cross 404 guest 401
+OWNER_OK cancelled A/B 200 cross 404 guest 401
+OWNER_OK returned A/B 200 cross 404 guest 401
+JOBS_OK lost first: retry +5s, restart, no grant / grant / revoke, replay 1/1, edits 2/2 3/3, race 4/4, negative 5/4
+JOBS_OK found first: retry +5s, restart, no grant / grant / revoke, replay 1/1, edits 2/2 3/3, race 4/4, negative 5/4
+US06_US10_LAB_OK simulated matching only
+LAB_PAIR_OK
+LAB_CREATE_OK
+LAB_UNPAIR_OK
+LAB_RESTART_OK

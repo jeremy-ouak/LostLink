@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LostLink · Mes annonces</title>
+<meta name="description" content="Déclarer une perte ou une trouvaille et suivre sa recherche en français ou en hébreu.">
+<link rel="icon" href="link.svg">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header><div class="shell bar">
+  <a class="brand" href="./" dir="ltr"><img src="link.svg" alt="" width="35" height="35">Lost<span>Link</span></a>
+  <nav id="nav"></nav>
+  <div class="controls"><div id="languages" dir="ltr"></div><div id="profile"></div></div>
+</div></header>
+<main class="shell">
+  <div id="notice" role="status" aria-live="polite"></div>
+  <div id="content"></div>
+  <footer id="footer"></footer>
+</main>
+<dialog id="dialog" aria-labelledby="title"></dialog>
+</body>
+</html>

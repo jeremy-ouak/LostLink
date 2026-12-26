@@ -1,4 +1,4 @@
-"""US04 and US05. An authenticated multipart POST and an owner-only read."""
+"""US04/05/06. Authenticated submission, private list, detail and allowed actions."""
 from uuid import UUID
 
 from fastapi import HTTPException, Request
@@ -10,7 +10,7 @@ from starlette.exceptions import HTTPException as StarletteError
 from starlette.requests import ClientDisconnect
 
 from report_fields import parse_fields
-from report_gateway import details, invalid, receipt, rpc, summaries, unavailable
+from report_gateway import details, invalid, my_reports, receipt, rpc, summaries, unavailable
 from report_photo import MAX_FILE, normalize_photo
 
 MULTIPART = {"requestBody": {"required": True, "content": {
@@ -27,7 +27,7 @@ class ClueInput(BaseModel):
 
 
 def create_reports_router(access):
-    router = access.private_router(prefix="/api/reports", tags=["US04 / US05"])
+    router = access.private_router(prefix="/api/reports", tags=["US04 / US05 / US06"])
 
     @router.post("", status_code=201, openapi_extra=MULTIPART)
     async def save(request: Request):
@@ -65,6 +65,11 @@ def create_reports_router(access):
             return JSONResponse({"code": "upload_failed"}, 400)
         result = await run_in_threadpool(rpc, access, request, name, params)
         return receipt(result, data)
+
+    @router.get("")
+    def list_mine(request: Request):
+        # Only the verified session selects the account. No client filter is forwarded.
+        return my_reports(rpc(access, request, "ll_my_reports", {}))
 
     @router.get("/{report_id}")
     def read(report_id: UUID, request: Request):
