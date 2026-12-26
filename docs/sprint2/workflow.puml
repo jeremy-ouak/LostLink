@@ -1,0 +1,36 @@
+@startuml
+title US10 • Worker de recherche, proposition DN01
+start
+:Créer la demande ou actualiser sa version;
+:pending;
+while (Demande à reprendre ?) is (oui)
+  :Réservation atomique, processing;
+  if (Perte ou trouvaille inactive ?) then (oui)
+    :Ignorer • completed;
+    stop
+  endif
+  :Charger les textes opposés actifs\nd'un autre compte, sans doublon;
+  if (Arrêt du processus ?) then (oui)
+    :Attendre l'expiration du bail;
+  else (non)
+    :Comparer si le lot est non vide;
+    if (Panne temporaire ?) then (oui)
+      :pending • attendre la prochaine échéance;
+    elseif (Échec définitif ?) then (oui)
+      :failed;
+      stop
+    else (non)
+      :Recontrôler le bail, les versions et les états;
+      if (Annonce modifiée ?) then (oui)
+        :Écarter le résultat périmé\nla version modifiée est en file;
+      else (non)
+        :Insérer chaque paire inédite et son éventuel\névénement dans la même transaction;
+        :Enregistrer le bilan, même vide, puis completed;
+        stop
+      endif
+    endif
+  endif
+endwhile (non)
+:Attendre le cycle suivant;
+stop
+@enduml
