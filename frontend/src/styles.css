@@ -181,3 +181,12 @@ dialog p { color: var(--muted); }
 .report-details dl { display: grid; grid-template-columns: 105px minmax(0, 1fr); gap: 7px 12px; margin: 0; }
 .report-details dt { color: var(--muted); font-weight: 650; }
 .report-details dd { margin: 0; overflow-wrap: anywhere; }
+.report-panel form, .report-panel form > *, .report-grid > *, .selected-file { min-width: 0; }
+.selected-file span { overflow-wrap: anywhere; }
+.selected-file button { flex: none; }
+.report-panel .report-summary { margin-top: 12px; padding: 10px 12px; color: #07564f; background: #edf7f4; border-radius: 10px; }
+.report-lookup summary { color: var(--teal); cursor: pointer; font-weight: 700; }
+.report-panel .lookup-fields { display: flex; gap: 12px; flex-wrap: wrap; }
+.report-panel .lookup-fields #report-reference { flex: 1 1 270px; min-width: 0; }
+.report-panel .report-secondary { margin-top: 10px; }
+.report-panel .report-heading .report-secondary { margin-top: 0; }
