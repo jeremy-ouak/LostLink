@@ -1,5 +1,6 @@
 """Only called through SessionAccess.private_router. Supabase acts as this user."""
 import re
+from datetime import datetime
 from uuid import UUID
 
 import httpx
@@ -51,6 +52,34 @@ def rpc(access, request, name, payload):
     return unavailable()
 
 
+ACTIVE = ("pending_match", "searching")
+STATES = (*ACTIVE, "awaiting_return", "cancelled", "returned")
+JOBS = ("pending", "processing", "completed", "failed")
+CARD = ("report_id", "report_type", "category_code", "event_start", "status", "match_status")
+
+
+def valid_card(row):
+    if not isinstance(row, dict) or not all(isinstance(row.get(k), str) for k in CARD):
+        return False
+    try:
+        return (str(UUID(row["report_id"])) == row["report_id"]
+                and datetime.fromisoformat(row["event_start"]).tzinfo is not None
+                and row["report_type"] in ("lost", "found")
+                and row["status"] in STATES and row["match_status"] in JOBS
+                and bool(re.fullmatch(r"[a-z0-9_-]{1,40}", row["category_code"])))
+    except ValueError:
+        return False
+
+
+def my_reports(result):
+    if isinstance(result, JSONResponse):
+        return result
+    rows = result.get("reports") if isinstance(result, dict) else None
+    if not isinstance(rows, list) or not all(map(valid_card, rows)):
+        return unavailable()
+    return {"reports": [{k: row[k] for k in CARD} for row in rows]}
+
+
 def details(result, report_id):
     if isinstance(result, JSONResponse):
         return result
@@ -64,6 +93,14 @@ def details(result, report_id):
     if any(v is not None and not isinstance(v, (str, bool)) for k, v in result.items() if k in keys):
         return unavailable()
     data = {key: result[key] for key in keys}
+    if not valid_card(data) or not isinstance(data["needs_more_clues"], bool):
+        return unavailable()
+    data["allowed_actions"] = []
+    if data["status"] in ACTIVE:
+        if data["report_type"] == "lost":
+            data["allowed_actions"].append("read_summaries")
+        elif data["needs_more_clues"]:
+            data["allowed_actions"].append("complete_clues")
     if data["report_type"] == "found":
         summary = found_summary(data)
         if summary is None:
