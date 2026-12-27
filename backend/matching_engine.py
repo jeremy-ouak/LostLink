@@ -1,45 +1,11 @@
-"""US08 / J05. Server-only entry points for the US10 worker."""
-
-from dataclasses import dataclass
+"""US08 / J05 and J06. Server-only entry points for the US10 worker."""
 
 import matching_gemini
 from matching_key import pair_key
 from matching_text import object_description
+from matching_validation import Match, validate_matches
 
 __all__ = ["pair_key", "compare_text", "rank_text"]
-
-
-@dataclass(frozen=True, repr=False)
-class Match:
-    """Two short extracts for internal review, never a public explanation."""
-
-    label: str
-    evidence: tuple[str, str]
-
-
-def _excerpt(value, description):
-    # Complete words only. A fragment of a longer Hebrew word is not evidence.
-    return (isinstance(value, str) and 0 < len(value) <= 160 and value == value.strip()
-            and f" {value} " in f" {description} ")
-
-
-def _ranked(rows, query, candidates, labels):
-    seen = set()
-    ranked = []
-    for row in rows:
-        if not isinstance(row, dict) or set(row) != {"label", "evidence"}:
-            raise ValueError("invalid_match")
-        alias = row["label"]
-        if not isinstance(alias, str) or alias not in candidates or alias in seen:
-            raise ValueError("invalid_candidate")
-        evidence = row["evidence"]
-        if (not isinstance(evidence, list) or len(evidence) != 2
-                or not _excerpt(evidence[0], query)
-                or not _excerpt(evidence[1], candidates[alias])):
-            raise ValueError("invalid_evidence")
-        seen.add(alias)
-        ranked.append(Match(labels[alias], tuple(evidence)))
-    return ranked
 
 
 def rank_text(text: str, choices: dict[str, str], *, api_key=None) -> list[Match]:
@@ -69,7 +35,7 @@ def rank_text(text: str, choices: dict[str, str], *, api_key=None) -> list[Match
         candidates[alias] = cleaned
         labels[alias] = label
     rows = matching_gemini.generate(query, candidates, api_key=api_key)
-    return _ranked(rows, query, candidates, labels)
+    return validate_matches(rows, query, candidates, labels)
 
 
 def compare_text(text: str, choices: dict[str, str]) -> list[str]:
