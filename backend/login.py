@@ -47,6 +47,7 @@ def valid_id(value) -> bool:
 
 @dataclass(frozen=True)
 class Grant:
+    #time of conection
     session: Session
     ttl: int
 
@@ -78,6 +79,7 @@ def read_grant(data: dict, expected_email: str) -> Grant | None:
 
 
 def password_login(
+        #send of the informations to supabase
     form: Credentials, auth_post: Callable[[str, dict, dict], tuple[int, dict]]
 ) -> tuple[int, Grant | None]:
     status, data = auth_post(

@@ -4,6 +4,7 @@ import httpx
 from fastapi import FastAPI, HTTPException
 
 from logout import create_logout_router
+from match_reasons_api import create_match_reasons_router
 from registration import create_registration_router
 from reports import create_reports_router
 from session_access import SessionAccess
@@ -18,6 +19,7 @@ access = SessionAccess(supabase_url, publishable_key)
 app.include_router(create_registration_router(access))
 app.include_router(create_logout_router(access))
 app.include_router(create_reports_router(access))
+app.include_router(create_match_reasons_router(access))
 
 
 def read_labels(table: str, columns: str):

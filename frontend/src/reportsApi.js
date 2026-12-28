@@ -153,3 +153,41 @@ export async function loadReport(id, signal) {
       has_photo, allowed_actions };
   });
 }
+
+// A reference only identifies a report. Ownership is verified on every GET by the server.
+export async function loadOwnReport(reference, signal, expectedType) {
+  if (!validId(reference)) return { ok: false, code: "invalid_fields" };
+  const id = reference.toLowerCase();
+  const failed = { ok: false, code: "temporarily_unavailable" };
+  try {
+    const response = await fetch("/api/reports/" + id, {
+      method: "GET", credentials: "same-origin", cache: "no-store", redirect: "error", signal,
+    });
+    if (response.status !== 200) {
+      return [401, 403, 404, 422, 429].includes(response.status)
+        ? { ok: false, code: httpErrors[response.status] } : failed;
+    }
+    const report = await response.json();
+    const { report_id, report_type, category_code, event_start, event_end, description,
+      location_kind, location_label, status, has_photo, needs_more_clues } = report;
+    const date = value => typeof value === "string" && Number.isFinite(Date.parse(value));
+    const text = value => value == null || typeof value === "string";
+    if (id !== report_id || !["lost", "found"].includes(report_type) ||
+        (expectedType && report_type !== expectedType) ||
+        typeof category_code !== "string" || !/^[a-z0-9_-]{1,40}$/.test(category_code) ||
+        !date(event_start) || (event_end != null && (!date(event_end) || Date.parse(event_end) < Date.parse(event_start))) ||
+        !text(description) || !text(location_label) ||
+        !["unknown", "approximate", "known"].includes(location_kind) ||
+        typeof has_photo !== "boolean" || typeof status !== "string" || typeof needs_more_clues !== "boolean") return failed;
+    const data = { report_id, report_type, category_code, event_start, event_end, description,
+      location_kind, location_label, status, has_photo, needs_more_clues };
+    if (report_type === "found") {
+      const summary = summaryOf(report.summary);
+      if (!summary || summary.category_code !== category_code) return failed;
+      data.summary = summary;
+    }
+    return { ok: true, data };
+  } catch {
+    return failed;
+  }
+}

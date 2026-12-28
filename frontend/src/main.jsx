@@ -10,6 +10,8 @@ import map from "./map.svg";
 import "@fontsource-variable/heebo";
 import "./styles.css";
 import AccountGate from "./AccountGate.jsx";
+import ReportForm from "./ReportForm.jsx";
+import { ReportReceipt, ReportLookup } from "./ReportReader.jsx";
 
 const icons = {
   lost: Search, found: PackageCheck, bags: Backpack,
@@ -40,7 +42,7 @@ function useOptions(path) {
   return { ...result, retry: () => setAttempt(previous => previous + 1) };
 }
 
-function Help() {
+function Help({ personal = false }) {
   const dialog = useRef(null);
   return <>
     <button type="button" className="help" onClick={() => dialog.current.showModal()}>
@@ -56,7 +58,9 @@ function Help() {
         <li>בחרו את הקטגוריה המתאימה לחפץ.</li>
         <li>בדקו את הבחירה בתחתית המסך. אפשר להתחיל מחדש בכל רגע.</li>
       </ol>
-      <p>בשלב זה לא נשלח דיווח והבחירה נמחקת ברענון הדף.</p>
+      <p>{personal
+        ? "לאחר בחירת סוג וקטגוריה אפשר למלא טופס ולשמור דיווח בחשבון המחובר. בדיווח מציאה ניתן להוסיף סימני זיהוי חסויים."
+        : "זוהי הדגמה בלבד: אפשר לבחור סוג דיווח וקטגוריה, אך לא ניתן לשלוח או לשמור דיווח."}</p>
     </dialog>
   </>;
 }
@@ -106,7 +110,18 @@ function Home({ personal = false, onLogout }) {
   const [type, setType] = useState(null);
   const [category, setCategory] = useState(null);
 
+  const [sending, setSending] = useState(false);
+  const [receipt, setReceipt] = useState(null);
+
+  function chooseCategory(next) {
+    if (sending || next?.code === category?.code) return;
+    setReceipt(null);
+    setCategory(next);
+  }
+
   function chooseType(next) {
+    if (sending) return;
+    if (type?.code !== next?.code) setReceipt(null);
     if (type?.code !== next?.code) setCategory(null);
     setType(next);
   }
@@ -127,7 +142,7 @@ function Home({ personal = false, onLogout }) {
             <a className="account-link" href="/login">כניסה</a>
             <a className="account-link" href="/">הרשמה</a>
           </>}
-          <Help />
+          <Help personal={personal} />
           {personal && <button className="account-logout" type="button"
             aria-label="יציאה מהחשבון" title="יציאה מהחשבון" onClick={onLogout}>
             <LogOut size={18} aria-hidden="true" />
@@ -150,7 +165,7 @@ function Home({ personal = false, onLogout }) {
       <div className="wrap panel">
         <section aria-labelledby="types-heading">
           <h2 id="types-heading"><span>1</span>סוג הדיווח</h2>
-          <Options source={types} group="types" value={type} onChange={chooseType} />
+          <Options source={types} group="types" value={type} disabled={sending} onChange={chooseType} />
         </section>
         <section aria-labelledby="category-heading">
           <h2 id="category-heading"><span>2</span>קטגוריית החפץ</h2>
@@ -158,21 +173,27 @@ function Home({ personal = false, onLogout }) {
             {type?.description_he || "כדי לבחור קטגוריה, בחרו תחילה סוג דיווח."}
           </p>
           <Options source={categories} group="categories" value={category}
-            disabled={!type} onChange={setCategory} />
+            disabled={!type || sending} onChange={chooseCategory} />
         </section>
+        {personal && type && category && (receipt
+          ? <ReportReceipt saved={receipt} busy={sending} categories={categories.rows} onBusy={setSending}
+              onBack={() => chooseCategory(null)} />
+          : <ReportForm key={type.code} type={type} category={category} onBusy={setSending}
+              onSaved={setReceipt} onBack={() => chooseCategory(null)} />)}
         <div className="result">
           <div role="status">
             {type && category && <strong>{type.label_he} · {category.label_he}</strong>}
             <div className="note">
               <Info size={17} aria-hidden="true" />
-              <span>{personal ? "בשלב זה הבחירה זמנית ולא נשלח דיווח."
+              <span>{receipt ? "שמרו את מספר הדיווח כדי לפתוח את פרטיו גם אחרי רענון הדף." : personal ? (type && category ? "השלימו את הטופס כדי לשמור את הדיווח בחשבונכם." : "הבחירה תוביל לטופס דיווח לאחר בחירת סוג וקטגוריה.")
                 : "מסך הדגמה בלבד. הבחירה אינה נשמרת ולא נשלח דיווח."}</span>
             </div>
           </div>
-          {type && <button className="reset" onClick={() => chooseType(null)}>
+          {type && <button className="reset" disabled={sending} onClick={() => chooseType(null)}>
             <RotateCcw size={16} aria-hidden="true" /> התחלה מחדש
           </button>}
         </div>
+        {personal && !category && <ReportLookup busy={sending} onBusy={setSending} key={type?.code || "start"} categories={categories.rows ?? []} />}
       </div>
     </main>
   </>;
