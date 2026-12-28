@@ -1,0 +1,12 @@
+LostLink 203d75b | 28.12.2026 | FastAPI + PostgreSQL 16.2 | HTTP Gemini simulé
+2026-12-28T07:36:04+00:00 matching_engine OFFLINE | simulated Gemini HTTP
+2026-12-28T07:36:04+00:00 DEV-007 lost then found v1/1 empty claimed suggested claimed replay comparisons=1 events=1 grants=0
+DEV-007 edited lost v2/1 suggested comparisons=2 events=2 grants=0
+DEV-007 edited found v2/2 suggested comparisons=3 events=3 grants=0
+2026-12-28T07:36:04+00:00 DEV-006 found then lost v1/1 empty claimed suggested claimed replay comparisons=1 events=1 grants=0
+DEV-006 edited lost v2/1 suggested comparisons=2 events=2 grants=0
+DEV-006 edited found v2/2 suggested comparisons=3 events=3 grants=0
+2026-12-28T07:36:04+00:00 DEV-005 lost then found v1/1 empty claimed empty claimed replay comparisons=1 events=0 grants=0
+503 simulated | pending | next 2026-12-28T07:36:10+00:00
+2026-12-28T07:36:10+00:00 DEV-007 lost then found v1/1 empty claimed retry claimed suggested claimed replay comparisons=1 events=1 grants=0
+J07_INTEGRATION_OFFLINE_OK 4 scenarios

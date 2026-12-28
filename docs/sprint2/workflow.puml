@@ -13,7 +13,8 @@ while (Demande à reprendre ?) is (oui)
   if (Arrêt du processus ?) then (oui)
     :Attendre l'expiration du bail;
   else (non)
-    :Comparer si le lot est non vide;
+    :Calculer la clé avec pair_key par paire;
+    :Appeler compare_text si le lot est utilisable;
     if (Panne temporaire ?) then (oui)
       :pending • attendre la prochaine échéance;
     elseif (Échec définitif ?) then (oui)

@@ -156,7 +156,7 @@ docker compose down
 
 ## Sprint 2 • Mes annonces et traitement serveur
 
-[Guide de la branche de Daniel, essais locaux et contrat proposé](docs/sprint2/README.md).
-Dans un labo initialisé avec les migrations 005 et 006, lancer le traitement simulé avec
-`docker compose -p lostlink-daniel -f .\lab\compose.yml exec -d demo python -B report_jobs.py --lab`.
-Le site bilingue du labo est accessible sur http://127.0.0.1:5180/sprint2/ lorsque le service demo est actif.
+[Tester ensemble le moteur de Jérémie et le worker de Daniel](docs/sprint2/integration.md).
+Le premier contrôle fonctionne sans clé. Le test avec Gemini se lance séparément, uniquement sur le serveur de test.
+Le [guide de la démo bilingue](docs/sprint2/README.md) décrit le mode hors ligne, les autorisations et le suivi des demandes.
+Le site du labo est accessible sur http://127.0.0.1:5180/sprint2/ lorsque le service demo est actif.
