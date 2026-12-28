@@ -14,6 +14,7 @@ from starlette.staticfiles import StaticFiles
 import uvicorn
 
 import logout
+import match_reasons_api
 import registration
 import report_gateway
 import reports
@@ -27,7 +28,8 @@ USERS = {"a@example.org": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
          "b@example.org": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"}
 ORIGIN = "http://127.0.0.1:5180"
 FAKE = "https://local.invalid"
-ALLOWED = {"ll_my_reports", "ll_create_report", "ll_create_with_photo", "ll_report_details", "ll_add_clues", "ll_found_summaries"}
+ALLOWED = {"ll_my_reports", "ll_create_report", "ll_create_with_photo", "ll_report_details",
+           "ll_add_clues", "ll_found_summaries", "ll_match_reasons"}
 
 
 def run_rpc(name, params, user_id):
@@ -83,6 +85,7 @@ app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1"])
 app.include_router(registration.create_registration_router(access))
 app.include_router(logout.create_logout_router(access))
 app.include_router(reports.create_reports_router(access))
+app.include_router(match_reasons_api.create_match_reasons_router(access))
 
 
 @app.get("/")
