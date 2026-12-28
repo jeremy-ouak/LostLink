@@ -191,3 +191,21 @@ export async function loadOwnReport(reference, signal, expectedType) {
     return failed;
   }
 }
+
+// J08. An approved reason is independent of the older found-summaries list.
+// Accept only the reviewed sentence for a known category. Never render raw model text.
+const reasonCategories = new Map([["bags", "תיקים"], ["keys", "מפתחות"], ["electronics", "אלקטרוניקה"]]);
+export async function loadMatchReasons(lossId, signal) {
+  if (!validId(lossId)) return { ok: false, code: "invalid_fields" };
+  return readOwner("/" + lossId + "/match-reasons", signal, payload => {
+    if (!Array.isArray(payload?.suggestions)) return null;
+    const suggestions = [];
+    for (const item of payload.suggestions) {
+      const card = summaryOf(item);
+      const label = card && reasonCategories.get(card.category_code);
+      if (!label || item.reason_he !== `שני הדיווחים שייכים לקטגוריית ${label}.`) return null;
+      suggestions.push({ ...card, reason_he: item.reason_he });
+    }
+    return { suggestions };
+  });
+}

@@ -51,13 +51,20 @@ if(!local) {
   try { const state=JSON.parse(localStorage.getItem(storageKey)); if(state?.cards&&Array.isArray(state.events))model=state; } catch {}
 }
 const save=()=>{if(!local)localStorage.setItem(storageKey,JSON.stringify(model));};
-let api, selected=null, summaries=[], filter="all", page="mine", msg="", task=null, locked=false;
+let api, selected=null, summaries=[], reasons=[], filter="all", page="mine", msg="", task=null, locked=false;
 const own=()=>local?model.cards:model.cards.filter(r=>r.owner===model.owner);
 function track(key){model.events.unshift({key,at:now()});save();}
+// The server's J03 filter understands Hebrew. Both UI languages use
+// the same fictional Hebrew inputs in the lab. Nothing is posted on load.
+const localExamples={
+ bags:{lost:"איבדתי תיק גב שחור עם רוכסן צהוב וכיס רשת בצד שמאל.",found:"נמצא תרמיל כהה. הריצ׳רץ׳ בצבע לימון ומשמאל יש תא מבד רשת."},
+ keys:{lost:"שכחתי שלט לרכב עם מפתח קפיצי, שלושה כפתורים והסמל על הכפתור האמצעי מחוק.",found:"שלט של אוטו עם להב מתקפל שנפתח בלחיצה. מתוך 3 לחצנים רק האמצעי בלי ציור."},
+ electronics:{lost:"איבדתי אוזניות שחורות עם מדבקה של חללית.",found:"מצאתי אוזניות שחורות עם מדבקה של חללית."}
+};
 const guided=(kind,code="bags")=>({
   report_type:kind,category_code:code,event_start:now(),location_kind:"known",
   location_label:t("Bibliothèque","ספרייה"),
-  description:code==="bags"?(kind==="lost"?t("Sac à dos orange, poche devant","תיק גב כתום עם כיס קדמי"):
+  description:local?localExamples[code][kind]:code==="bags"?(kind==="lost"?t("Sac à dos orange, poche devant","תיק גב כתום עם כיס קדמי"):
     t("Sac orange trouvé près des livres","נמצא תיק כתום ליד הספרים")):label(code)
 });
 function simulate(data,example=false){
@@ -81,7 +88,7 @@ const steps=()=>[
  [t("Parcours terminé","ההדגמה הסתיימה"),t("Une seule proposition, même après la reprise. Retrouve chaque étape dans le suivi.","הצעה אחת גם אחרי חידוש הטיפול. אפשר לעיין בכל השלבים במעקב."),t("Voir le suivi","צפייה במעקב")],
 ];
 function guide(){
- if(local)return `<aside class="panel guide"><div class="kicker">${ico("flow")} FastAPI · PostgreSQL</div><h3>${t("Laboratoire local","מעבדה מקומית")}</h3><p>${t("Crée une perte avec A, puis une trouvaille avec B. Utilise le même mot dans les deux descriptions. Le serveur local traite les demandes avec le comparateur de test.","צרו אבדה בחשבון A ומציאה בחשבון B. השתמשו במילה משותפת. השרת המקומי מעבד את הבקשות בעזרת מנוע בדיקה.")}</p>${btn("reload",ico("refresh")+t("Actualiser","רענון"),"primary")}</aside>`;
+ if(local)return `<aside class="panel guide"><div class="kicker">${ico("flow")} FastAPI · PostgreSQL</div><h3>${t("Laboratoire local","מעבדה מקומית")}</h3><p>${t("Déclare une perte avec A et une trouvaille avec B. Garde les exemples en hébreu pour le moteur. Une fois le traitement lancé sur le serveur, reviens avec A et actualise la liste.","דווחו על אבדה בחשבון A ועל מציאה בחשבון B. השתמשו בדוגמאות בעברית. אחרי הפעלת העיבוד בשרת, חזרו לחשבון A ורעננו את הרשימה.")}</p>${btn("reload",ico("refresh")+t("Actualiser","רענון"),"primary")}</aside>`;
  const s=model.step,[h,p,a]=steps()[s];
  return `<aside class="panel guide">
  <div class="between"><span class="kicker">${t("Démo guidée","הדגמה מודרכת")}</span><span class="helper" dir="ltr">${Math.min(s+1,9)} / 9</span></div>
@@ -95,7 +102,8 @@ function detail(){
  const shown=r.example?guided(r.report_type):r;
  const vals=[label(r.report_type),label(r.category_code),date(r.event_start),shown.description||"—",(r.customPlace?r:shown).location_label||"—",label(r.status),label(r.match_status)];
  const summary=can.includes("read_summaries")?`<div class="info"><strong>${t("Résumés autorisés","תקצירים מאושרים")}</strong><p>${summaries.length?summaries.map(x=>esc(t("Objet trouvé · ","מציאה · ")+label(x.category_code))).join("<br>"):t("Aucun résumé visible.","אין תקציר זמין.")}</p></div>`:"";
- return `<article class="panel details"><div class="between"><h3>${t("Ma fiche","הדיווח שלי")}</h3>${btn("back",ico("close"),"ghost",`aria-label="${t("Fermer","סגירה")}"`)}</div><dl>${pairs.map((x,i)=>`<dt>${x}</dt><dd dir="auto">${esc(vals[i])}</dd>`).join("")}</dl>${summary}<div class="actions">${can.includes("complete_clues")?btn("clues",t("Ajouter un indice privé","הוספת סימן מזהה פרטי"),"outline"):""}${btn("back",t("Retour à la liste","חזרה לרשימה"))}</div></article>`;
+ const hints=local&&can.includes("read_summaries")&&reasons.length?`<div class="info"><strong>${t("Piste à vérifier","הצעה לבדיקה בלבד")}</strong>${reasons.map(x=>`<p dir="auto">${esc(t("Les deux annonces indiquent la même catégorie d’objet.",x.reason_he))}</p>`).join("")}</div>`:"";
+ return `<article class="panel details"><div class="between"><h3>${t("Ma fiche","הדיווח שלי")}</h3>${btn("back",ico("close"),"ghost",`aria-label="${t("Fermer","סגירה")}"`)}</div><dl>${pairs.map((x,i)=>`<dt>${x}</dt><dd dir="auto">${esc(vals[i])}</dd>`).join("")}</dl>${summary}${hints}<div class="actions">${can.includes("complete_clues")?btn("clues",t("Ajouter un indice privé","הוספת סימן מזהה פרטי"),"outline"):""}${btn("back",t("Retour à la liste","חזרה לרשימה"))}</div></article>`;
 }
 function myList(){
  const rows=own().filter(r=>filter==="all"||r.report_type===filter);
@@ -128,7 +136,7 @@ function render(){
  <section><div class="heading between"><h2>${mine}<span class="count">${own().length}</span></h2>
  <div class="tabs">${["all","lost","found"].map((k,i)=>btn(k,[t("Toutes","הכול"),t("Perdues","אבדות"),t("Trouvées","מציאות")][i],on(filter===k))).join("")}</div></div>
  <div class="workspace"><div>${myList()}</div>${guide()}</div></section>`;
- $("footer").innerHTML=`<span class="alone">${ico("lock",16)}${local?t("Base locale · Comptes fictifs · Comparaison simulée","מסד מקומי · חשבונות לדוגמה · התאמה מדומה"):t("Simulation dans ce navigateur · Données fictives uniquement","הדמיה בדפדפן · נתונים לדוגמה בלבד")}</span>`+(local?btn("reload",ico("refresh")+t("Actualiser","רענון")):btn("reset",ico("refresh")+t("Réinitialiser","איפוס ההדגמה")));
+ $("footer").innerHTML=`<span class="alone">${ico("lock",16)}${local?t("Comptes fictifs · Mode de comparaison choisi sur le serveur","חשבונות לדוגמה · מצב ההשוואה נבחר בשרת"):t("Simulation dans ce navigateur · Données fictives uniquement","הדמיה בדפדפן · נתונים לדוגמה בלבד")}</span>`+(local?btn("reload",ico("refresh")+t("Actualiser","רענון")):btn("reset",ico("refresh")+t("Réinitialiser","איפוס ההדגמה")));
 }
 function modal(title,body){
  const d=$("dialog");
@@ -183,7 +191,7 @@ async function refresh(){
  model.cards=unwrap(await api.loadMyReports()).reports;
 }
 async function switchTo(who){
- selected=null;summaries=[];filter="all";page="mine";
+ selected=null;summaries=[];reasons=[];filter="all";page="mine";
  if(local){
    model.cards=[];model.owner="";
    const out=await fetch("/api/auth/logout",{method:"POST"});
@@ -198,11 +206,14 @@ async function switchTo(who){
  await refresh();
 }
 async function read(id){
- selected=null;summaries=[];
+ selected=null;summaries=[];reasons=[];
  if(!model.owner)throw new Error("login_required");
  if(local){
    const row=unwrap(await api.loadReport(id));
-   if(row.allowed_actions.includes("read_summaries"))summaries=unwrap(await api.loadFoundSummaries(id)).summaries;
+   if(row.allowed_actions.includes("read_summaries")){
+     summaries=unwrap(await api.loadFoundSummaries(id)).summaries;
+     reasons=unwrap(await api.loadMatchReasons(id)).suggestions;
+   }
    selected=row;
  }else{
    selected=own().find(r=>r.report_id===id);
@@ -248,7 +259,7 @@ async function execute(fn){
  try{await fn();}catch(e){
    msg=["not_found","login_required","save_unconfirmed","invalid_fields"].includes(e.message)?e.message:"error";
    if(local){model.cards=[];if(msg==="login_required")model.owner="";}
-   selected=null;summaries=[];
+   selected=null;summaries=[];reasons=[];
  }finally{locked=false;save();render();}
 }
 document.addEventListener("click",e=>{
@@ -265,7 +276,7 @@ document.addEventListener("click",e=>{
    if(action==="switch")await switchTo(id);
    if(action==="mine"||action==="log"){page=action;selected=null;await refresh();}
    if(action==="advance"){await advance();if(selected)requestAnimationFrame(()=>document.querySelector(".heading")?.scrollIntoView({block:"start"}));}
-   if(action==="confirm"){model=blank();filter="all";page="mine";selected=null;summaries=[];msg="reset";}
+   if(action==="confirm"){model=blank();filter="all";page="mine";selected=null;summaries=[];reasons=[];msg="reset";}
    if(action==="read"){await read(id);requestAnimationFrame(()=>document.querySelector(".heading")?.scrollIntoView({block:"start"}));}
    if(action==="back"||action==="reload"){selected=null;await refresh();}
    if(["all","lost","found"].includes(action)){filter=action;selected=null;await refresh();}
