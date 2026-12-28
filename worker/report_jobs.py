@@ -1,17 +1,25 @@
 """US10 server worker. Each DB transaction ends before any matching operation."""
 import argparse
-import importlib
 import os
+from pathlib import Path
 import sys
 import time
 
 import psycopg
 from psycopg.types.json import Jsonb
 
+# A source checkout has sibling worker/ and backend/ directories. The lab
+# image puts the same server modules next to this script under /app.
+HERE = Path(__file__).resolve().parent
+if HERE.name == "worker":
+    sys.path.insert(0, str(HERE.parent / "backend"))
+import matching_engine
+from matching_text import object_description
+
 
 def sandbox_config():
     if os.getenv("LL_LAB") != "isolated-demo" or os.getenv("SUPABASE_URL"):
-        raise SystemExit("Simulation is restricted to the isolated lab")
+        raise SystemExit("Restricted to the isolated lab without Supabase")
     native = os.getenv("LL_LAB_NATIVE") == "yes"
     return dict(dbname="lostlink_e1_sandbox", user="lab_runner", connect_timeout=3,
                 host="127.0.0.1" if native else "database", port=55438 if native else 5432)
@@ -27,11 +35,19 @@ def finish(db, job, outcome, pairs=()):
 
 
 def compare(job, engine):
-    """Proposed in-process adapter. The text function receives only ephemeral labels and text.
-    Provider filtering and bounded I/O are the responsibility of the approved US08 adapter.
-    IDs are restricted to the separate local key function. No free-form explanation is published.
-    """
-    choices = {f"c{i}": row for i, row in enumerate(job["candidates"])}
+    """Only local pair_key sees IDs. compare_text filters and re-labels the batch."""
+    candidates = job["candidates"]
+    if candidates and engine is matching_engine:
+        # One text outside J03's vocabulary must not poison a whole mixed
+        # batch or be stored as a negative. J07 rejects a wholly unreadable
+        # batch. A genuinely empty queue selection still succeeds below.
+        usable = [r for r in candidates if object_description({"description": r["text"]})]
+        if not usable:
+            raise ValueError("no_candidate_text")
+        if len(usable) != len(candidates):
+            print("skipped_unusable_text", len(candidates) - len(usable), flush=True)
+        candidates = usable
+    choices = {f"c{i}": row for i, row in enumerate(candidates)}
     if not choices:
         return []
     keys = []
@@ -66,21 +82,42 @@ def cycle(db, engine):
     return finish(db, job, "ok", pairs)
 
 
-def main():
+def server_engine():
+    """Reject missing configuration before taking a lease. Never fall back."""
+    if os.getenv("LL_MATCH_MODULE", "matching_engine") != "matching_engine":
+        sys.exit("LL_MATCH_MODULE must be matching_engine")
+    key = os.getenv("GEMINI_API_KEY")
+    if not key or not all(33 <= ord(c) <= 126 for c in key):
+        sys.exit("Configure GEMINI_API_KEY on the worker server")
+    return matching_engine
+
+
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--once", action="store_true")
     parser.add_argument("--lab", action="store_true")
-    args = parser.parse_args()
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--live", action="store_true", help="Allow calls to Gemini in the isolated lab")
+    mode.add_argument("--simulate", action="store_true", help="Old offline regression fixture, lab only")
+    args = parser.parse_args(argv)
     if args.lab:
         config = sandbox_config()
-        import simulated_engine as engine
-        print("LAB_SIMULATION", flush=True)
+        if args.simulate:
+            if HERE.name == "worker":
+                sys.path.insert(0, str(HERE.parent / "lab"))
+            import simulated_engine as engine
+            print("LAB_SIMULATION", flush=True)
+        elif args.live:
+            engine = server_engine()
+            print("LAB_MATCHING_ENGINE_GEMINI", flush=True)
+        else:
+            parser.error("--lab requires --live or --simulate")
     else:
-        if not os.getenv("LL_WORKER_DSN") or not os.getenv("LL_MATCH_MODULE"):
-            sys.exit("Configure a worker DSN and an approved local US08 module before starting")
-        engine = importlib.import_module(os.environ["LL_MATCH_MODULE"])
-        if not all(callable(getattr(engine, name, None)) for name in ("compare_text", "pair_key")):
-            sys.exit("Missing US08 adapter")
+        if args.live or args.simulate:
+            parser.error("--live and --simulate require --lab")
+        if not os.getenv("LL_WORKER_DSN"):
+            sys.exit("Configure LL_WORKER_DSN on the worker server")
+        engine = server_engine()
         config = {"conninfo": os.environ["LL_WORKER_DSN"], "connect_timeout": 4}
     while True:
         try:

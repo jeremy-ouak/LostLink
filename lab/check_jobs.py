@@ -37,7 +37,7 @@ class Invalid(Temporary):
 
 
 def launch():
-    done = subprocess.run([sys.executable, "-B", str(JOB), "--lab", "--once"],
+    done = subprocess.run([sys.executable, "-B", str(JOB), "--lab", "--simulate", "--once"],
                           capture_output=True, text=True, timeout=15, check=True)
     require(not done.stderr and done.stdout.splitlines()[0] == "LAB_SIMULATION", "Worker output")
     lines = done.stdout.splitlines()
