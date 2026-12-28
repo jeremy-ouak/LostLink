@@ -1,4 +1,4 @@
-"""J07 on an empty, isolated lab. Offline by default. Two synthetic calls with --live."""
+"""J07 on an empty, isolated lab. Offline by default. Synthetic data only. Use --live for the server test."""
 import argparse
 from contextlib import ExitStack, redirect_stdout
 from datetime import datetime, timezone
@@ -32,7 +32,7 @@ def development_cases():
     return {row["case_id"]: row for row in json.loads(path.read_text(encoding="utf-8"))}
 
 
-def live_secret():
+def live_secret(limit):
     if os.getenv("GEMINI_API_KEY"):
         return os.environ["GEMINI_API_KEY"]
     if not sys.stdin.isatty() or not sys.stderr.isatty():
@@ -40,7 +40,7 @@ def live_secret():
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("error", getpass.GetPassWarning)
-            return getpass.getpass("Cle Gemini masquee sur le serveur (2 appels au maximum) > ")
+            return getpass.getpass(f"Cle Gemini masquee sur le serveur ({limit} appels au maximum) > ")
     except (getpass.GetPassWarning, EOFError, KeyboardInterrupt, OSError):
         raise SystemExit("Cancelled before the first call") from None
 
@@ -63,25 +63,31 @@ def once():
     return lines[1]
 
 
-def scenario(db, clients, case, first, category, evidence, retry, live):
+def scenario(db, clients, case, first, category, evidence, retry, live, edits):
     second = "found" if first == "lost" else "lost"
     ids = {}
     calls = 0
     real_exchange = gemini._exchange
-    expected = {"query": object_description({"description": case[second]}),
-                "candidates": {"c0": object_description({"description": case[first]})}}
+    texts = {k: case[k] for k in ("lost", "found")}
+    def expected_body(source, other):
+        def clean(kind):
+            return object_description({"description": texts[kind]})
+        return gemini._encode(clean(source), {"c0": clean(other)})
+    expected = expected_body(second, first)
+    quotes = evidence
+    limit = 1 + retry
 
     def exchange(key, body, deadline, sockets):
         # The live check must never forward arbitrary data from a lab browser.
         nonlocal calls
         calls += 1
-        if calls > (2 if retry else 1) or body != gemini._encode(expected["query"], expected["candidates"]):
+        if calls > limit or body != expected:
             raise ValueError("unexpected_test_batch")
         if retry and calls == 1:
             return 503, b""
         if live:
             return real_exchange(key, body, deadline, sockets)
-        return response(evidence)
+        return response(quotes)
 
     def login(kind):
         actor = "a" if kind == "lost" else "b"
@@ -125,8 +131,12 @@ def scenario(db, clients, case, first, category, evidence, retry, live):
             outcome = once()
             if retry:
                 require(outcome == "retry" and state(second) == ("pending", 1), "503 did not requeue")
+                ready, delay = db.execute("""select ready_at, extract(epoch from ready_at-now())
+                    from public.match_requests where report_id=%s""", (ids[second],)).fetchone()
+                require(0 < delay <= 5, "Unexpected retry delay")
+                print("503 simulated | pending | next", ready.astimezone(timezone.utc).isoformat(timespec="seconds"))
                 require(counts() == (0, 0, 0) and once() == "idle" and calls == 1, "Early retry")
-                time.sleep(5.1)
+                time.sleep(float(delay) + 0.1)
                 outcome = once()
             require(outcome in ("suggested", "empty"), "Decision unavailable: " + outcome)
             require(state(second) == ("completed", 1 + retry), "Wrong request or attempt")
@@ -153,15 +163,43 @@ def scenario(db, clients, case, first, category, evidence, retry, live):
             reasons(200, hit)
             db.execute("delete from lostlink_private.summary_grants where loss_id=%s and found_id=%s", pair)
             reasons(200)
-            print(case["case_id"], first, "then", second, "empty", *sequence,
+            print(datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                  case["case_id"], first, "then", second, "v1/1 empty", *sequence,
                   "comparisons=1", f"events={hit}", "grants=0")
-            return hit == bool(evidence)
+            correct = hit == bool(evidence)
+            if edits and evidence:
+                # Change each side in turn. The server queues the changed
+                # report and revokes any old grant before the next sweep.
+                for client in clients.values():
+                    require(client.post("/api/auth/logout").status_code == 204, "Logout before edit")
+                events = hit
+                for step, (source, other) in enumerate([("lost", "found"), ("found", "lost")], 1):
+                    db.execute("insert into lostlink_private.summary_grants(loss_id,found_id) values(%s,%s)", pair)
+                    texts[source] += " כיס קטן" if category == "bags" else " פס כחול"
+                    db.execute("update public.reports set description=%s where id=%s", (texts[source], ids[source]))
+                    require(state(source) == ("pending", 0) and counts() == (step, events, 0), "Stale grant")
+                    expected = expected_body(source, other)
+                    quotes = evidence if source == second else evidence[::-1]
+                    limit += 1
+                    decision = once()
+                    require(decision in ("suggested", "empty") and calls == limit, "Edit: " + decision)
+                    positive = decision == "suggested"
+                    events += positive
+                    correct = correct and positive
+                    require(counts() == (step + 1, events, 0), "Version count")
+                    require(db.execute("""select suggested from lostlink_private.comparisons where
+                        loss_id=%s and found_id=%s and loss_version=2 and found_version=%s""",
+                        (*pair, step)).fetchone() == (positive,), "Wrong version")
+                    require(state(source) == ("completed", 1) and once() == "idle", "Extra work")
+                    print(case["case_id"], "edited", source, f"v2/{step}", decision,
+                          f"comparisons={step+1}", f"events={events}", "grants=0")
+            return correct
     finally:
         for ref in ids.values():
             db.execute("delete from public.reports where id=%s", (ref,))
 
 
-def run(live, retry_first=False):
+def run(live, retry_first=False, edits=False):
     config = worker.sandbox_config()
     cases = development_cases()
     with ExitStack() as stack:
@@ -170,7 +208,7 @@ def run(live, retry_first=False):
             and not exists (select from public.reports) and not exists (select from public.match_requests)
             and to_regprocedure('public.ll_match_reasons(uuid)') is not null""").fetchone()[0],
             "Use an empty local lab with migrations 001-007 and no other workers")
-        key = live_secret() if live else "offline-only"
+        key = live_secret(6 if edits else 2) if live else "offline-only"
         stack.enter_context(patch.dict(os.environ, {"GEMINI_API_KEY": key, "LL_MATCH_MODULE": "matching_engine"}))
         worker.server_engine()
         if not live:
@@ -185,8 +223,9 @@ def run(live, retry_first=False):
         tests = [bag, ("DEV-006", "found", "keys", ["שלושה כפתורים", "שלושה לחצנים"], False)]
         if not live:
             tests.extend([("DEV-005", "lost", "electronics", [], False), (*bag[:-1], True)])
-        results = [scenario(db, clients, cases[name], first, cat, evidence, retry, live)
-                   for name, first, cat, evidence, retry in tests]
+        results = [scenario(db, clients, cases[name], first, cat, evidence, retry, live,
+                            (not live or edits) and index < 2)
+                   for index, (name, first, cat, evidence, retry) in enumerate(tests)]
         require(not db.execute("select count(*) from public.reports").fetchone()[0], "Check lab cleanup")
         if not all(results):
             raise SystemExit("Decision differs from the DEV expectation. Review with Jeremy.")
@@ -195,13 +234,14 @@ def run(live, retry_first=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--live", action="store_true", help="Up to two Gemini requests on synthetic DEV data")
+    parser.add_argument("--live", action="store_true", help="Up to two Gemini requests, six with --edits")
+    parser.add_argument("--edits", action="store_true", help="Also check both edited reports in live mode")
     parser.add_argument("--retry-first", action="store_true", help="Simulate a 503 before the live bag test")
     args = parser.parse_args()
     if args.retry_first and not args.live:
         parser.error("--retry-first requires --live")
     try:
-        run(args.live, args.retry_first)
+        run(args.live, args.retry_first, args.edits)
     except (psycopg.Error, httpx.HTTPError):
         sys.exit("Lab unavailable. Check database, demo service and migrations 001-007.")
     except RuntimeError as error:
