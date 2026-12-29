@@ -1,5 +1,6 @@
-"""J05. One bounded Gemini request. Only the server-side adapter calls this module."""
+"""J05 / J09A. One bounded Gemini request with source-specific excerpts."""
 
+from copy import deepcopy
 import http.client
 import json
 import os
@@ -8,6 +9,8 @@ import socket
 import ssl
 import threading
 import time
+
+from matching_validation import paired_excerpts
 
 MODEL = "gemini-3.5-flash-lite"
 _HOST = "generativelanguage.googleapis.com"
@@ -34,13 +37,25 @@ Evaluate each candidate independently in either publication order.
    Never pick a candidate just because it is the closest in a weak group.
 
 Rank plausible matches only, best first. Use each supplied label at most once.
-For evidence copy exactly two short contiguous excerpts of complete words,
-first from the query and then from that candidate. Quote the same feature
-including its part and relevant qualifier on both sides. Prefer a short shared
-part/count phrase to long excerpts with unrelated details. Never translate,
-invent words, omit a negation or put an identifier in evidence. Output only
-the specified JSON. If none qualify return {"matches":[]}. A suggestion is
-not proof of ownership."""
+For each match choose ONE distinguishing fact supported by BOTH descriptions.
+Prefer a counted component, then a component with a distinctive colour, shape
+or damage, then another specific shared marking or measurement. Include the
+component AND its qualifier whenever applicable. A common part, a broad size
+such as small or large, or an ordinary colour alone is weak evidence. Never
+prefer a generic phrase merely because it is identical in both descriptions.
+
+Copy the same fact independently from each source, in its OWN wording:
+- query_excerpt comes only from query.
+- candidate_excerpt comes only from candidates[label].
+These roles follow the input keys regardless of publication order. Synonyms
+can express the same fact. Never transfer the wording from one side to the
+other. Verify each quote is a short contiguous run of complete words, exactly
+as written in its own source, including prefixes, spacing and any negation.
+Do not translate, join fragments, add punctuation or include identifiers.
+Omit any candidate without a supported fact. Output only the specified JSON.
+If none qualify return {"matches":[]}. A suggestion is not proof of ownership."""
+
+_FIELDS = ("label", "query_excerpt", "candidate_excerpt")
 
 _SCHEMA = {
     "type": "OBJECT",
@@ -50,10 +65,17 @@ _SCHEMA = {
             "items": {
                 "type": "OBJECT",
                 "properties": {
-                    "label": {"type": "STRING"},
-                    "evidence": {"type": "ARRAY", "items": {"type": "STRING"}},
+                    "label": {"type": "STRING", "description": "Key in candidates."},
+                    "query_excerpt": {
+                        "type": "STRING",
+                        "description": "Distinctive detail copied verbatim from query only.",
+                    },
+                    "candidate_excerpt": {
+                        "type": "STRING",
+                        "description": "Same detail copied verbatim from candidates[label] only.",
+                    },
                 },
-                "required": ["label", "evidence"],
+                "required": list(_FIELDS),
             },
         },
     },
@@ -61,12 +83,34 @@ _SCHEMA = {
 }
 
 
+def _response_schema(query, candidates):
+    # Arrays of possible values across candidates could mix two sources.
+    # Use only one supported pair for one candidate, or the original schema.
+    if len(candidates) != 1:
+        return _SCHEMA
+    quotes = paired_excerpts(query, next(iter(candidates.values())))
+    if quotes is None:
+        return _SCHEMA
+    schema = deepcopy(_SCHEMA)
+    matches = schema["properties"]["matches"]
+    matches["description"] = (
+        "Judge both full descriptions independently of the quotation options. "
+        "Return [] for contradictory or weak pairs. Only if the two reports "
+        "plausibly describe the same object, cite the allowed wording."
+    )
+    fields = matches["items"]["properties"]
+    for name, quote in zip(("query_excerpt", "candidate_excerpt"), quotes):
+        fields[name].update(format="enum", enum=[quote])
+    return schema
+
+
 def _encode(query, candidates):
     data = json.dumps({"query": query, "candidates": candidates}, ensure_ascii=False)
     body = {
         "systemInstruction": {"parts": [{"text": _INSTRUCTIONS}]},
         "contents": [{"role": "user", "parts": [{"text": data}]}],
-        "generationConfig": {"responseMimeType": "application/json", "responseSchema": _SCHEMA},
+        "generationConfig": {"responseMimeType": "application/json",
+                             "responseSchema": _response_schema(query, candidates)},
     }
     encoded = json.dumps(body, ensure_ascii=False).encode("utf-8")
     if len(encoded) > _MAX_BYTES:
@@ -147,6 +191,19 @@ def _unique_object(pairs):
     return obj
 
 
+def _evidence_rows(rows):
+    """Map the two named sources to J06's order, without repairing any quote."""
+    # The existing integration simulator uses the original two-string array.
+    # A response must use a single format throughout. J06 validates both.
+    if not any(isinstance(row, dict) and
+               ("query_excerpt" in row or "candidate_excerpt" in row) for row in rows):
+        return rows
+    if not all(isinstance(row, dict) and row.keys() == set(_FIELDS) for row in rows):
+        raise ValueError("invalid_match")
+    return [{"label": row["label"],
+             "evidence": [row["query_excerpt"], row["candidate_excerpt"]]} for row in rows]
+
+
 def _decode(raw):
     try:
         envelope = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_object)
@@ -164,9 +221,10 @@ def _decode(raw):
         if (not isinstance(data, dict) or set(data) != {"matches"}
                 or not isinstance(data["matches"], list)):
             raise ValueError()
-        return data["matches"]
     except (AttributeError, KeyError, ValueError, TypeError, RecursionError):
         pass
+    else:
+        return _evidence_rows(data["matches"])
     # Do not retain decoder exceptions with raw model output in their context.
     raise ValueError("invalid_gemini_response")
 

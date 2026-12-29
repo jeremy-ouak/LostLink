@@ -162,6 +162,38 @@ def _phone_label(match):
     return " "
 
 
+# A condition or negation can otherwise appear to modify the next
+# sentence after token filtering. Emit a fixed separator, never raw punctuation.
+_SENTENCE_END = re.compile(r"[.!?]+(?=\s|$)")
+_NEGATION = frozenset({"לא", "אין", "ללא", "בלי"})
+_DANGLING = _NEGATION | {"עם", "של"}
+_SCOPED = _NEGATION | frozenset(
+    "חסר חסרה חסרים מחוק סדק סדוק סדוקה שבור שבורה שבורים".split()
+)
+
+
+def _phrases(text, blocked):
+    """Redact each sentence before joining any surviving descriptions."""
+    phrases = []
+    for sentence in _SENTENCE_END.split(text):
+        words = []
+        for word in _terms(sentence):
+            if word not in blocked and (not words or words[-1] != word):
+                words.append(word)
+        while words and words[-1] in _DANGLING:
+            words.pop()
+        if not words:
+            continue
+        if not phrases or words[0] in _NEGATION or not _SCOPED.isdisjoint(phrases[-1]):
+            phrases.append(words)
+        else:
+            # Keep the existing compact representation for ordinary fragments.
+            if phrases[-1][-1] == words[0]:
+                words = words[1:]
+            phrases[-1].extend(words)
+    return phrases
+
+
 def object_description(row):
     """Return a compact description, or None if there is no safe object noun."""
     raw = row.get("description")
@@ -179,12 +211,7 @@ def object_description(row):
     blocked = set()
     for field in ("location_label", "private_clues", "owner_name"):
         blocked.update(_terms(_normalize(row.get(field))))
-    result = []
-    for word in _terms(text):
-        if word not in blocked and (not result or result[-1] != word):
-            result.append(word)
-    while result and result[-1] in ("עם", "של", "אין", "ללא", "בלי", "לא"):
-        result.pop()
-    if ITEM_NOUNS.isdisjoint(result):
+    phrases = _phrases(text, blocked)
+    if not any(ITEM_NOUNS.intersection(words) for words in phrases):
         return None
-    return " ".join(result)
+    return ". ".join(" ".join(words) for words in phrases)

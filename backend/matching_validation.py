@@ -68,7 +68,9 @@ _GENERIC = (ITEM_NOUNS - _PART) | _NEGATIVE | _NUMBER | set((
 
 def _words(text):
     words = []
-    for word in text.split():
+    # A retained sentence break ends the current attribute scope. Keep it
+    # separate from the preceding word for counts, units and negations.
+    for word in text.replace(".", " . ").split():
         if word == "ירקרק" and words and words[-1] == "כחול":
             words[-1] = "טורקיז"
         else:
@@ -77,8 +79,12 @@ def _words(text):
 
 
 def _excerpt(value, text):
-    return (isinstance(value, str) and 0 < len(value) <= 160 and value == value.strip()
-            and f" {value} " in f" {text} ")
+    if not isinstance(value, str) or not 0 < len(value) <= 160 or value != value.strip():
+        return False
+    # Both "part" and "part." are verbatim when a sentence ends in "part.".
+    # Never remove an internal boundary or normalize the provider's excerpt.
+    padded = f" {text} "
+    return f" {value} " in padded or f" {value}. " in padded
 
 
 def _facts(words):
@@ -117,7 +123,7 @@ def _facts(words):
             denied = negated or (before in _NEGATIVE and
                                  (previous in _PART or previous in {"צבע", "בגוון"}))
             add(subject, _ATTRIBUTE[word], word, denied)
-        elif word in ITEM_NOUNS or word == "עם":
+        elif word in ITEM_NOUNS or word in {"עם", "."}:
             subject = "item"
     return facts
 
@@ -134,7 +140,7 @@ def _conflict(a, b):
 
 def _distinctive(left, right, a, b):
     """A bare object, routine colour or generic part alone cannot justify a hit."""
-    shared = (left & right) - _GENERIC
+    shared = (left & right) - _GENERIC - {"."}
     # A quote may omit "not". Only count an attribute affirmed on the
     # same subject in both texts. Different components may have the same colour.
     for word in shared & _ATTRIBUTE.keys():
@@ -180,6 +186,60 @@ def _rejection(source, candidate, evidence):
         return "conflicting_facts"
     if not _distinctive(left, right, a, b):
         return "weak_evidence"
+    return None
+
+
+def _quote_options(text):
+    """Index short, affirmative part phrases without rewriting source words."""
+    options, context = {}, set()
+    facts = _facts(_words(text))
+    missing = {"חסר", "חסרה", "חסרים"}
+    for sentence in text.split("."):
+        tokens = sentence.split()
+        if missing.intersection(tokens):
+            continue
+        words = [_CANON.get(token, token) for token in tokens]
+        for i, word in enumerate(words):
+            # Leave any remaining scope of a denial to the full comparison.
+            if word in _NEGATIVE:
+                break
+            context.add(word)
+            if word not in _PART or facts.get((word, "present", False)) != {True}:
+                continue
+            if i and words[i - 1] in _NUMBER:
+                count = words[i - 1]
+                if facts.get((word, "count", False)) == {count}:
+                    options.setdefault(("count", word, count), " ".join(tokens[i - 1:i + 1]))
+            j = i + 1
+            if j < len(words) and words[j] in {"צבע", "בגוון"}:
+                j += 1
+            if j < len(words) and words[j] in _COLOR:
+                color = words[j]
+                if facts.get((word, "color", False)) == {color}:
+                    options.setdefault(("color", word, color), " ".join(tokens[i:j + 1]))
+    # A part, ordinary qualifier or object name cannot corroborate itself.
+    detail = context - _GENERIC - _PART - _ATTRIBUTE.keys() - _KINDS.keys()
+    return options, detail
+
+
+def paired_excerpts(query, candidate):
+    """Offer a quote pair before generation, never a match or a repaired answer."""
+    left, a = _quote_options(query)
+    right, b = _quote_options(candidate)
+    if not a.intersection(b):
+        return None
+    shared = left.keys() & right.keys()
+    for kind in ("count", "color"):
+        keys = [k for k in shared if k[0] == kind]
+        if not keys:
+            continue
+        if len(keys) != 1:
+            return None
+        key = keys[0]
+        quotes = [left[key], right[key]]
+        if _rejection(query, candidate, quotes) is None:
+            return tuple(quotes)
+        return None
     return None
 
 
