@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>LostLink · הכנת מקרי בדיקה</title>
+<style>
+:root{--ink:#163438;--muted:#51676a;--line:#d5e2df;--paper:#fff;--teal:#006a61;--mint:#e3f5ed;--bad:#a5312c;--warm:#fdf1dc;--amber:#814508}
+*{box-sizing:border-box}body{margin:0;background:#f4f7f5;color:var(--ink);font:16px/1.45 Arial,"Noto Sans Hebrew",sans-serif}h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,4vw,35px);letter-spacing:-.85px;line-height:1.25}h2{font-size:21px}h3{font-size:17px}small,.small{font-size:14px;color:var(--muted)}button,select,input,textarea{font:inherit;color:inherit}button,.file{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:white;cursor:pointer;padding:8px 14px;border-radius:10px;font-weight:600;font-size:15px;line-height:1.4;min-height:40px}button:hover:enabled,.file:hover{background:#f1f7f5;border-color:#81b7aa}button:disabled{opacity:.48;cursor:default}.primary{color:#fff;background:var(--teal);border-color:var(--teal)}.primary:hover:enabled{background:#00534c}.quiet{color:var(--teal);background:transparent;border:0;padding:7px}.danger{color:var(--bad)}:focus-visible{outline:3px solid #339e94;outline-offset:3px}[hidden]{display:none!important}svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}bdi,code{direction:ltr;unicode-bidi:isolate}code{font:600 .91em ui-monospace,monospace}.wrap{width:min(1110px,94%);margin:auto}.flex,.between,.run{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between{justify-content:space-between}.run{gap:7px}header{background:#fff;border-bottom:1px solid var(--line)}header .wrap{padding:13px 0}.brand{font-weight:800;font-size:22px;letter-spacing:-1px;display:flex;align-items:center;gap:9px}.logo{display:grid;place-items:center;width:37px;aspect-ratio:1;border-radius:12px;background:var(--teal);color:white}.logo svg{width:26px;height:26px}.offline,.tag{font-size:13px;color:var(--teal);border-radius:8px;background:var(--mint);display:inline-flex;align-items:center;gap:5px;padding:4px 9px;font-weight:bold}.offline:before{content:"";border-radius:50%;background:#168574;width:7px;height:7px}.intro{padding:24px 0 19px}.intro p{margin-top:6px;color:var(--muted)}.notice{padding:11px 15px;border:1px solid #f0dbb9;border-radius:12px;background:var(--warm);color:#704016;display:flex;gap:10px;align-items:flex-start;font-size:15px;margin-bottom:18px}.notice svg{margin-top:2px}.grid{display:grid;grid-template-columns:270px minmax(0,1fr);gap:19px;align-items:start}.card{background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 3px 9px #20393605}.pane{padding:18px 19px}.sidebar{display:grid;gap:14px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 10px}.stats>div{padding:10px 11px;border-radius:11px;background:#f3f7f6;font-size:14px;color:var(--muted)}.stats b{display:block;font-size:24px;line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums}.stats div:first-child{background:var(--mint);color:var(--teal)}.stats div:first-child b{color:var(--teal)}.sep{height:1px;background:var(--line);margin:14px 0}.list{display:grid;gap:4px;max-height:230px;overflow:auto;padding:3px;margin:0 -3px 10px}.list button{display:flex;justify-content:space-between;font-weight:normal;border:1px solid transparent;gap:6px;padding:8px 9px;min-height:41px}.list button[aria-current]{background:#edf7f4;border-color:#a1cebf;color:#005e56}.list button span:first-child{display:flex;align-items:center;gap:8px}.list button span:last-child{font-size:13px;color:var(--muted)}.list .ok span:last-child{color:var(--teal)}.full{width:100%}.editor{padding:20px 24px 16px}.title{padding-bottom:13px;border-bottom:1px solid var(--line)}.title .tag{font-size:16px}.group{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:17px 0}.group>strong{margin-inline-end:6px}.option{position:relative;display:inline-flex;cursor:pointer;align-items:center}.option input,.pick input{position:absolute;opacity:0;width:1px;height:1px}.option>span{display:flex;gap:6px;align-items:center;justify-content:center;border:1px solid var(--line);padding:7px 14px;border-radius:10px;font-size:15px;font-weight:600}.option input:checked+span,.pick input:checked+span{background:var(--mint);color:var(--teal);border-color:var(--teal)}.option input:focus-visible+span,.pick input:focus-visible+span{outline:3px solid #339e94;outline-offset:2px}.prompt{display:block;margin-bottom:7px;font-weight:700}.field{resize:vertical;display:block;width:100%;min-height:45px;height:45px;border:1px solid #bfd2ce;border-radius:10px;background:#fff;padding:10px 12px;line-height:22px;overflow:auto;min-width:0}.field::placeholder{color:#758784}.field:focus{outline:2px solid var(--teal);outline-offset:0}.field[aria-invalid=true]{border-color:var(--bad)}.field:disabled{opacity:1;color:var(--muted);background:#f6f8f7}.query{min-height:65px;height:65px}.found{margin:19px 0 11px}.found .small{margin-top:2px}.row{display:flex;align-items:center;gap:9px;margin:8px 0}.pick{display:inline-flex;align-items:center;cursor:pointer;position:relative}.pick span{width:47px;height:45px;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:10px;font-weight:bold;color:var(--muted)}.pick span:before{content:"";width:12px;height:12px;border:1px solid #90aaa5;border-radius:50%;background:white}.pick input:checked+span:before{border-color:var(--teal);background:var(--teal);box-shadow:inset 0 0 0 3px white}.pick.wide span{width:auto;padding:0 12px;height:40px;font-size:15px}.row:has(:checked) textarea{border-color:#46a890}.error{color:var(--bad);font-size:14px}.foot{border-top:1px solid var(--line);margin-top:16px;padding-top:13px}.summary{font-size:14px;color:var(--muted)}.summary.ok{color:var(--teal)}#issue{margin-top:10px}.privacy{background:#153d3c;color:#fff;padding:17px 19px;border-radius:16px}.privacy p{font-size:14px;color:#d8ebe6;margin:7px 0 15px}.privacy button{background:#ceeede;border-color:#ceeede;color:#074f46}.privacy button:hover:enabled{background:white}.end{padding:16px 0 30px}dialog{width:min(490px,95vw);max-height:90vh;padding:22px;border:1px solid var(--line);border-radius:18px;color:var(--ink);box-shadow:0 16px 55px #122e3540}dialog::backdrop{background:#132f32a3}dialog p{margin:10px 0}dialog .step{display:grid;gap:8px;margin-top:18px}dialog .notice{margin-top:14px}#feedback{background:#134c47;color:#fff;position:fixed;bottom:15px;left:50%;transform:translateX(-50%);border-radius:12px;max-width:95vw;width:max-content;padding:12px 16px;z-index:4}.file:focus-within{outline:3px solid var(--teal)}.file{position:relative}.file input{position:absolute;opacity:0;width:100%;height:100%;cursor:pointer;inset:0}#hash{word-break:break-all;display:block;font-size:12px}.step b{font-size:16px}.help{margin-top:6px}#status{font-size:14px}
+@media(max-width:830px){.grid{grid-template-columns:1fr}.sidebar{display:contents}.sidebar>.pane{grid-row:1}.editor{grid-row:2}.privacy{grid-row:3}.list{display:flex;overflow-x:auto;gap:5px;max-height:80px}.list button{flex-shrink:0}.stats{display:flex;margin:8px 0}.stats>div{display:flex;gap:7px;align-items:center;flex:1;padding:6px 9px}.stats b{font-size:18px}.intro{padding:16px 0 12px}.editor,.pane{padding:15px}.sidebar .sep{margin:9px 0}.notice{margin-bottom:12px}.grid{gap:12px}}
+@media(max-width:550px){.wrap{width:94%}header .wrap{padding:10px 0}.tools{width:100%;justify-content:stretch}.tools>button,.tools>.file{flex:1;padding:6px;font-size:14px}.group{gap:5px}.group>strong{width:100%}.option>span{padding:7px 9px;font-size:14px}.field{height:66px}.query{height:86px}.foot button{flex:1}.foot .summary{width:100%}.row{gap:6px}h2{font-size:19px}.title{gap:4px}.title .flex{gap:6px}.intro p,.notice{font-size:14px}.end{font-size:13px}}
+</style>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="link" viewBox="0 0 24 24"><path d="M9.5 14.5 14.5 9.5M7 11l-2 2a4.2 4.2 0 0 0 6 6l3-3m3-3 2-2a4.2 4.2 0 0 0-6-6l-3 3"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+<symbol id="open" viewBox="0 0 24 24"><path d="M3 19V5h7l2 3h9v3M3 19l3-8h16l-3 8Z"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+<symbol id="bag" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="15" rx="4"/><path d="M9 6V3h6v3m-7 9h8M8 19v-6h8v6"/></symbol>
+<symbol id="key" viewBox="0 0 24 24"><circle cx="8" cy="8" r="5"/><path d="M11.5 11.5 21 21m-3-3 2-2m-5-1 2-2"/></symbol>
+<symbol id="screen" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></symbol>
+</svg>
+<header><div class="wrap between">
+<div class="flex"><div class="brand" dir="ltr"><div class="logo"><svg><use href="#link"/></svg></div>LostLink</div><span class="offline">עבודה מקומית</span></div>
+<div class="run tools"><button id="draft"><svg><use href="#save"/></svg>שמירת טיוטה פרטית</button><label class="file" id="importLabel"><svg><use href="#open"/></svg>פתיחת טיוטה<input id="restore" type="file" accept=".json,application/json" aria-label="פתיחת טיוטה פרטית"></label></div>
+</div></header>
+<main class="wrap">
+<section class="intro"><h1>הכנת מקרי בדיקה</h1><p>בכל מקרה כותבים דיווח אובדן וחמישה דיווחי מציאה מאותה קטגוריה. רק מי שמכין את המקרים יודע מה התשובה הנכונה.</p></section>
+<div class="notice"><svg><use href="#lock"/></svg><span><strong>כותבים תיאורים חדשים ובדיוניים בלבד.</strong> אין להשתמש בדוגמאות מ־<bdi>DEV</bdi> או מ־<bdi>F03</bdi>, בפרטים אישיים, במיקום מדויק או בסימני זיהוי חסויים. אין לציין בתיאור מה התשובה הנכונה.</span></div>
+<div class="grid"><aside class="sidebar">
+<div class="card pane">
+<div class="between"><h3>מקרי הבדיקה</h3><span class="tag" id="total"></span></div>
+<div class="stats"><div><b id="yes">0</b>עם התאמה</div><div><b id="no">0</b>ללא התאמה</div></div>
+<div class="small">צריך לפחות מקרה אחד מכל סוג. לניסוי ראשוני מומלץ להכין חמישה מכל סוג.</div>
+<div class="sep"></div><nav class="list" id="list" aria-label="בחירת מקרה"></nav>
+<button class="full" id="add"><svg><use href="#plus"/></svg>הוספת מקרה</button>
+</div>
+<div class="privacy"><h3 class="run"><svg><use href="#lock"/></svg>שיתוף בלי לחשוף תשובות</h3><p>לביצוע הבדיקה מעבירים רק את <code>cases.json</code>. את התשובות שומרים בנפרד עד לנעילת התוצאות של שתי ההרצות.</p>
+<button class="full" id="export">בדיקה והכנת קבצים</button></div>
+</aside>
+<section class="card editor" id="editor" aria-label="עריכת מקרה">
+<div class="between title"><div class="flex"><h2>מקרה בדיקה</h2><code id="cid" class="tag"></code></div><button class="quiet danger" id="remove">מחיקת מקרה</button></div>
+<div class="group" role="radiogroup" aria-label="קטגוריה"><strong>קטגוריה</strong>
+<label class="option"><input type="radio" name="category" value="bags"><span><svg><use href="#bag"/></svg>תיקים</span></label>
+<label class="option"><input type="radio" name="category" value="keys"><span><svg><use href="#key"/></svg>מפתחות</span></label>
+<label class="option"><input type="radio" name="category" value="electronics"><span><svg><use href="#screen"/></svg>אלקטרוניקה</span></label>
+</div>
+<label class="prompt" for="query">דיווח אובדן</label>
+<textarea rows="2" class="field query" id="query" placeholder="איזה חפץ אבד? מה מאפיין אותו?"></textarea>
+<div class="found"><h3>דיווחי מציאה</h3><p class="small">בחרו במספר של הדיווח המתאים או סמנו שאין התאמה. גוונו את מיקום התשובה הנכונה ואת סגנון התיאורים. הימנעו מדפוס קבוע.</p></div>
+<div id="options" role="radiogroup" aria-label="התשובה הנכונה"></div>
+<div id="issue" class="error" role="alert"></div>
+<div class="between foot"><span id="status" class="summary" aria-live="polite"></span><div class="run"><button class="quiet" id="prev">המקרה הקודם</button><button id="next" class="primary">המקרה הבא</button></div></div>
+</section></div>
+<div class="small end">הדף פועל ללא חיבור לרשת. השינויים נשמרים רק בהורדה ידנית. הטיוטה כוללת את התשובות והיא מיועדת לשימוש אישי בלבד.</div>
+</main>
+<div id="feedback" role="status" hidden></div>
+<dialog id="share" aria-labelledby="shareTitle">
+<div class="between"><h2 id="shareTitle">שמירה ושיתוף</h2><button class="quiet" id="close">סגירה</button></div>
+<p class="small" id="count"></p>
+<div class="notice"><svg><use href="#lock"/></svg><div>קובץ התשובות והטיוטה פרטיים. אל תשלחו אותם לבודק או למודל. את <code>answers.json</code> מעבירים לבדיקה רק אחרי שננעלו תוצאות שתי ההרצות.</div></div>
+<div class="step"><b>1. שמירת התשובות באופן פרטי</b>
+<span class="small">שמרו בתיקייה פרטית. עם ההורדה המקרים יינעלו כדי שהקבצים יישארו תואמים.</span><button id="private" class="primary">שמירת <code>answers.json</code></button></div>
+<div class="step" id="verifyStep" hidden><b>2. אימות הקובץ שנשמר</b>
+<span class="small">בחרו את קובץ התשובות שהורדתם כעת. האימות מתבצע במכשיר בלבד.</span><label class="file">בחירת <code>answers.json</code><input id="verify" type="file" accept=".json,application/json" aria-label="אימות קובץ התשובות"></label></div>
+<div class="step" id="publicStep" hidden><b>3. הורדת המקרים לשיתוף</b>
+<span class="small">הקבצים תואמים. שלחו רק את קובץ המקרים למי שמבצע את שתי ההרצות.</span><button id="public" class="primary">הורדת <code>cases.json</code></button>
+<details><summary class="small">טביעת הקובץ הפרטי <bdi>SHA-256</bdi></summary><code id="hash"></code></details></div>
+<p class="error" id="problem" role="alert"></p>
+<button class="quiet danger" id="unlock" hidden>חזרה לעריכה ויצירת זוג קבצים חדש</button>
+</dialog>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), all=s=>[...document.querySelectorAll(s)];
+const cats={keys:"מפתחות",bags:"תיקים",electronics:"אלקטרוניקה"};
+const blank=()=>({category:"bags",texts:Array(6).fill(""),expected:null});
+let rows=[blank()], at=0, locked=null, busy=false, dirty=false, showErrors=false,timer;
+const id=i=>"B"+String(i+1).padStart(3,"0");
+const note=text=>{clearTimeout(timer);$("feedback").textContent=text;$("feedback").hidden=false;timer=setTimeout(()=>$("feedback").hidden=true,4300)};
+for(let i=1;i<=5;i++){
+ $("options").insertAdjacentHTML("beforeend",'<div class="row"><label class="pick"><input type="radio" name="answer" value="'+i+'" aria-label="התאמה לדיווח '+i+'"><span>'+i+'</span></label><textarea class="field" id="found'+i+'" rows="1" aria-label="דיווח מציאה '+i+'" placeholder="תיאור מציאה '+i+'"></textarea></div>');
+}
+$("options").insertAdjacentHTML("beforeend",'<label class="pick wide"><input type="radio" name="answer" value="0"><span>אין התאמה בין חמש המציאות</span></label>');
+const fields=all(".field");
+const clean=x=>x.trim();
+const key=x=>clean(x).replace(/\s+/gu," ").normalize("NFKC").toLowerCase();
+function check(){
+ const errors=rows.map(()=>[]),seen=new Map();
+ const problem=(i,j,msg)=>errors[i].push({j,msg});
+ rows.forEach((r,i)=>{
+  r.texts.forEach((raw,j)=>{
+   const t=clean(raw);
+   if(/[\u0000-\u001f\u007f-\u009f\u2028\u2029\ud800-\udfff]/u.test(raw)) problem(i,j,"יש לכתוב שורה אחת בלבד, ללא תווי בקרה.");
+   else if(!/[א-ת]/u.test(t)||[...t].length<3||[...t].length>500) problem(i,j,"נדרש תיאור בעברית באורך 3 עד 500 תווים.");
+   else{
+    const k=key(t);
+    if(seen.has(k)){
+     const prev=seen.get(k);
+     problem(i,j,"התיאור כבר מופיע במקרה "+id(prev.i)+". לכל דיווח נדרש ניסוח ייחודי.");
+     problem(prev.i,prev.j,"התיאור חוזר במקרה "+id(i)+". לכל דיווח נדרש ניסוח ייחודי.");
+    }else seen.set(k,{i,j});
+   }
+  });
+  if(r.expected===null)problem(i,-1,"יש לבחור התאמה אחת או לסמן שאין התאמה.");
+ });
+ return errors;
+}
+function tell(msg){$("issue").textContent=msg}
+function update(){
+ const e=check(),list=$("list"),n=rows.length;
+ $("yes").textContent=rows.filter(r=>r.expected>0).length;$("no").textContent=rows.filter(r=>r.expected===0).length;
+ $("total").textContent=n+" / 100";$("total").dir="ltr";
+ while(list.children.length>n)list.lastChild.remove();
+ rows.forEach((r,i)=>{
+  let b=list.children[i];
+  if(!b){b=document.createElement("button");b.innerHTML="<span><code></code><span></span></span><span></span>";list.append(b)}
+  b.firstChild.firstChild.textContent=id(i);b.firstChild.lastChild.textContent=cats[r.category];
+  b.className=e[i].length?"":"ok";b.lastChild.textContent=e[i].length?"בעריכה":"✓ מוכן";
+  if(i===at)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current");
+  b.onclick=()=>go(i);
+ });
+ $("status").textContent=locked?"הגרסה נעולה":e[at].length?"הושלמו "+rows[at].texts.filter(t=>clean(t)).length+" מתוך 6 תיאורים":"✓ המקרה מוכן";
+ $("status").className="summary"+(e[at].length?"":" ok");
+ fields.forEach((f,j)=>f.setAttribute("aria-invalid",String(showErrors&&e[at].some(p=>p.j===j))));
+ tell(showErrors&&e[at].length?e[at][0].msg:"");
+ $("prev").disabled=at===0;$("next").textContent=at===n-1&&!locked?"הוספת מקרה":"המקרה הבא";
+ $("next").disabled=at===n-1&&(n===100||!!locked);
+ $("add").disabled=n===100||!!locked;$("remove").disabled=!!locked;
+ $("export").textContent=locked?"הורדת הקבצים הנעולים":"בדיקה והכנת קבצים";
+ $("restore").disabled=!!locked;$("importLabel").hidden=!!locked;
+}
+function draw(){
+ $("cid").textContent=id(at);const r=rows[at];
+ fields.forEach((f,j)=>{f.value=r.texts[j];f.disabled=!!locked});
+ all('input[type=radio]').forEach(el=>{el.disabled=!!locked;el.checked=el.name==="category"?el.value===r.category:+el.value===r.expected});
+ update();
+}
+function go(i){at=i;showErrors=false;draw();$("list").children[i].scrollIntoView({block:"nearest",inline:"nearest"});if(innerWidth<831)$("editor").scrollIntoView({block:"start"})}
+function changed(){dirty=true;update()}
+fields.forEach((f,j)=>{f.oninput=()=>{rows[at].texts[j]=f.value;changed()};f.onblur=()=>{if(f.value.trim()&&!locked){const err=check()[at].find(p=>p.j===j);if(err)tell(err.msg)}}});
+all('input[type=radio]').forEach(el=>el.onchange=()=>{if(el.checked){if(el.name==="category")rows[at].category=el.value;else rows[at].expected=+el.value;changed()}});
+function add(){if(locked||rows.length>=100)return;rows.push(blank());dirty=true;go(rows.length-1);$("query").focus()}
+$("add").onclick=add;$("prev").onclick=()=>go(at-1);$("next").onclick=()=>at===rows.length-1?add():go(at+1);
+$("remove").onclick=()=>{if(locked||!confirm("למחוק את המקרה "+id(at)+"? המספור יתעדכן בהתאם."))return;rows.splice(at,1);if(!rows.length)rows=[blank()];dirty=true;go(Math.min(at,rows.length-1))};
+function save(filename,body){
+ const url=URL.createObjectURL(new Blob([body],{type:"application/json"}));
+ const a=document.createElement("a");a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+$("draft").onclick=()=>{save("J09B-private-draft.json",JSON.stringify({schema:"J09B-DRAFT-1",rows}));note("הטיוטה מכילה תשובות. שמרו אותה בתיקייה פרטית בלבד.");dirty=false};
+$("restore").onchange=async ev=>{
+ const file=ev.target.files[0];ev.target.value="";if(!file||locked)return;
+ try{
+  if(file.size>3000000)throw Error();
+  const data=JSON.parse(await file.text());
+  if(!data||data.schema!=="J09B-DRAFT-1"||!Array.isArray(data.rows)||!data.rows.length||data.rows.length>100)throw Error();
+  const next=data.rows.map(r=>{
+   if(!r||typeof r.category!=="string"||!Object.prototype.hasOwnProperty.call(cats,r.category)||!Array.isArray(r.texts)||r.texts.length!==6||
+     !r.texts.every(t=>typeof t==="string"&&[...t].length<=5000)||!(r.expected===null||Number.isInteger(r.expected)&&r.expected>=0&&r.expected<=5))throw Error();
+   return {category:r.category,texts:r.texts,expected:r.expected};
+  });
+  if(locked||busy)return;
+  if(dirty&&!confirm("להחליף את העבודה הנוכחית בטיוטה שבחרתם?"))return;
+  rows=next;dirty=false;go(0);note("הטיוטה הפרטית נפתחה בהצלחה.");
+ }catch{note("לא ניתן לפתוח את הטיוטה. בחרו קובץ טיוטה פרטי תקין שנשמר כאן.")}
+};
+const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");
+const digest=async bytes=>hex(await crypto.subtle.digest("SHA-256",bytes));
+function stages(){
+ $("verifyStep").hidden=!locked;$("publicStep").hidden=!locked?.verified;$("unlock").hidden=!locked;
+ $("private").textContent=locked?"הורדה חוזרת של answers.json":"שמירת answers.json";
+ $("private").disabled=$("verify").disabled=$("public").disabled=$("unlock").disabled=busy;
+ $("hash").textContent=locked?.commitment||"";
+}
+$("export").onclick=()=>{
+ const i=check().findIndex(x=>x.length);
+ if(i>=0){
+  go(i);showErrors=true;update();const j=check()[i][0].j;
+  (j<0?document.querySelector('input[name=answer]'):fields[j]).focus();return;
+ }
+ if(!rows.some(r=>r.expected===0)||!rows.some(r=>r.expected>0)){
+  tell("צריך לפחות מקרה אחד עם התאמה ומקרה אחד ללא התאמה. הוסיפו מקרה או עדכנו את התשובה.");$("issue").scrollIntoView({block:"nearest"});return;
+ }
+ $("count").textContent=rows.length+" מקרים מוכנים לשיתוף.";$("problem").textContent="";stages();$("share").showModal();
+};
+$("share").oncancel=e=>{if(busy)e.preventDefault()};
+$("close").onclick=()=>{if(!busy)$("share").close()};
+$("private").onclick=async()=>{
+ if(busy)return;busy=true;stages();$("problem").textContent="";
+ try{
+  if(!locked){
+   if(!window.crypto?.getRandomValues||!window.crypto?.subtle?.digest||!window.TextEncoder)throw Error();
+   const nonce=hex(crypto.getRandomValues(new Uint8Array(16)));
+   const payload={schema:"J09B-1",nonce,answers:rows.map((r,i)=>({id:id(i),expected:r.expected}))};
+   const bytes=new TextEncoder().encode(JSON.stringify(payload));
+   const cases=rows.map((r,i)=>({id:id(i),category:r.category,query:clean(r.texts[0]),candidates:r.texts.slice(1).map(clean)}));
+   locked={bytes,cases,commitment:await digest(bytes),verified:false};draw();
+  }
+  save("answers.json",locked.bytes);
+ }catch{$("problem").textContent="שמירת התשובות דורשת תמיכה ב־Web Crypto. פתחו את הקובץ ישירות בדפדפן עדכני ובדקו שהורדות קבצים מותרות."}
+ finally{busy=false;stages()}
+};
+$("verify").onchange=async ev=>{
+ const file=ev.target.files[0];ev.target.value="";if(!file||!locked||busy)return;
+ busy=true;locked.verified=false;stages();$("problem").textContent="";
+ try{
+  if(file.size!==locked.bytes.length||await digest(await file.arrayBuffer())!==locked.commitment)throw Error();
+  locked.verified=true;
+ }catch{$("problem").textContent="הקובץ אינו תואם לתשובות שננעלו. בחרו את הקובץ המקורי, ללא שינוי או שמירה מחדש."}
+ finally{busy=false;stages()}
+};
+$("public").onclick=()=>{
+ if(!locked?.verified||busy)return;
+ save("cases.json",JSON.stringify({schema:"J09B-1",cases:locked.cases,commitment:locked.commitment}));dirty=false;
+};
+$("unlock").onclick=()=>{
+ if(busy||!confirm("חזרה לעריכה תיצור זוג קבצים חדש בהורדה הבאה. אין לערבב גרסאות או לשנות מקרים שכבר הועברו לבדיקה. להמשיך?"))return;
+ locked=null;dirty=true;$("share").close();draw();
+};
+window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
+draw();
+</script>
+</html>
