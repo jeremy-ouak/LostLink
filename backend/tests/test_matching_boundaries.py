@@ -38,6 +38,28 @@ class Boundaries(unittest.TestCase):
     def test_new_negative_statement_starts_a_phrase(self):
         self.assertEqual(clean("תיק עם כיס. נטול רוכסן"), "תיק עם כיס. ללא רוכסן")
 
+    def test_missing_count_is_not_positive_evidence_in_either_order(self):
+        a = "תיק עם שני כיסים"
+        b = "תיק שחור. חסרים שני כיסים"
+        self.assertEqual(clean(b), b)
+        for left, right in ((a, b), (b, a)):
+            with self.assertRaisesRegex(ValueError, "^invalid_evidence$"):
+                validate(left, right, "שני כיסים", "שני כיסים")
+
+    def test_missing_zip_does_not_negate_the_previous_pockets(self):
+        a = "תיק עם שני כיסים"
+        for ending in ("חסר רוכסן", "הרוכסן חסר", "חסרה ידית"):
+            b = a + ". " + ending
+            for left, right in ((a, b), (b, a)):
+                self.assertEqual(len(validate(left, right, "שני כיסים", "שני כיסים")), 1)
+
+    def test_missing_zip_still_conflicts_with_an_explicit_zip(self):
+        a = "תיק עם שני כיסים ורוכסן"
+        b = "תיק עם שני כיסים. חסר רוכסן"
+        for left, right in ((a, b), (b, a)):
+            with self.assertRaisesRegex(ValueError, "^invalid_evidence$"):
+                validate(left, right, "שני כיסים", "שני כיסים")
+
     def test_number_cannot_use_a_unit_or_noun_in_the_next_sentence(self):
         self.assertEqual(clean("טאבלט 10.8in"), "טאבלט")
         self.assertEqual(clean("טאבלט סדוק 8. אינץ׳"), "טאבלט סדוק")

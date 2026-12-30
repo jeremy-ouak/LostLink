@@ -167,8 +167,10 @@ def _phone_label(match):
 _SENTENCE_END = re.compile(r"[.!?]+(?=\s|$)")
 _NEGATION = frozenset({"לא", "אין", "ללא", "בלי"})
 _DANGLING = _NEGATION | {"עם", "של"}
-_SCOPED = _NEGATION | frozenset(
-    "חסר חסרה חסרים מחוק סדק סדוק סדוקה שבור שבורה שבורים".split()
+MISSING = frozenset({"חסר", "חסרה", "חסרים"})
+_NEGATIVE_START = _NEGATION | MISSING
+_SCOPED = _NEGATIVE_START | frozenset(
+    "מחוק סדק סדוק סדוקה שבור שבורה שבורים".split()
 )
 
 
@@ -184,7 +186,7 @@ def _phrases(text, blocked):
             words.pop()
         if not words:
             continue
-        if not phrases or words[0] in _NEGATION or not _SCOPED.isdisjoint(phrases[-1]):
+        if not phrases or words[0] in _NEGATIVE_START or not _SCOPED.isdisjoint(phrases[-1]):
             phrases.append(words)
         else:
             # Keep the existing compact representation for ordinary fragments.

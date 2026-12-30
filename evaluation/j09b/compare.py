@@ -20,7 +20,11 @@ import warnings
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 OUT = Path.home() / "LostLink-J09B-110"
-BASE = "341b237"
+# J09B compares the historical pair even after the deployed engine changes.
+REVISIONS = {
+    "J09": "341b2378c7295a762471cb909b1dd279cb037bb2",
+    "J09A": "39ee32d1ba2fbde71b808ea437d0dbabbcaecd79",
+}
 MODEL = "gemini-3.5-flash-lite"
 MODULES = ("matching_gemini", "matching_engine", "matching_validation",
            "matching_key", "matching_text")
@@ -118,7 +122,8 @@ def git(*args):
         [exe, "--no-optional-locks", "-c", "protocol.allow=never", *args],
         cwd=ROOT, stdin=subprocess.DEVNULL, capture_output=True,
         env=dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_NO_LAZY_FETCH="1"))
-    require(result.returncode == 0, "Historique Git requis. Verifier 341b237 et la branche J09A.")
+    require(result.returncode == 0,
+            "Historique Git requis. Verifier les commits 341b2378c729 et 39ee32d1ba2f.")
     return result.stdout
 
 
@@ -146,18 +151,13 @@ def load_engine(name, source):
 
 def versions():
     paths = {m: f"backend/{m}.py" for m in MODULES}
-    commits = {
-        "J09": git("rev-parse", "--verify", BASE + "^{commit}").decode("ascii").strip(),
-        "J09A": git("log", "-1", "--format=%H", "HEAD", "--", *paths.values()).decode("ascii").strip(),
-    }
-    engines = {}
-    for name, commit in commits.items():
-        require(re.fullmatch("[a-f0-9]{40,64}", commit), "Identifiant Git absent.")
+    commits, engines = {}, {}
+    for name, revision in REVISIONS.items():
+        commit = git("rev-parse", "--verify", revision + "^{commit}").decode("ascii").strip()
+        require(commit == revision, "Identifiant Git inattendu | " + name)
+        commits[name] = commit
         files = {m: git("cat-file", "blob", commit + ":" + path).replace(b"\r\n", b"\n")
                  for m, path in paths.items()}
-        if name == "J09A":
-            require(all((ROOT / path).read_bytes().replace(b"\r\n", b"\n") == files[m]
-                        for m, path in paths.items()), "Moteur local different de la version Git.")
         engines[name] = load_engine(name, files)
     return engines, commits
 
@@ -352,6 +352,7 @@ def main(argv=None):
     require(args.limit is None or (args.live and 1 <= args.limit <= 200), "Verifier --limit avec --live.")
     engines, commits = versions()
     print(f"J09B | J09 {commits['J09'][:12]} | J09A {commits['J09A'][:12]} | {MODEL}")
+    print("J09B | Comparaison historique | moteur du dossier de travail exclu")
     frozen = OUT / "cases.json"
     checking = not (args.live or args.report or args.seal_partial)
     if not frozen.exists() and args.cases is None:

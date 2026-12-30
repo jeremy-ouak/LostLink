@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import logging
 import re
 
-from matching_text import ITEM_NOUNS
+from matching_text import ITEM_NOUNS, MISSING
 
 _LOG = logging.getLogger(__name__)
 
@@ -71,7 +71,11 @@ def _words(text):
     # A retained sentence break ends the current attribute scope. Keep it
     # separate from the preceding word for counts, units and negations.
     for word in text.replace(".", " . ").split():
-        if word == "ירקרק" and words and words[-1] == "כחול":
+        # At a sentence start, "missing" negates the following part or
+        # count. Elsewhere retain the existing postpositive reading.
+        if word in MISSING and (not words or words[-1] == "."):
+            words.append("ללא")
+        elif word == "ירקרק" and words and words[-1] == "כחול":
             words[-1] = "טורקיז"
         else:
             words.append(_CANON.get(word, word))
@@ -116,7 +120,7 @@ def _facts(words):
             # "without a red stripe" does not rule out a blue stripe.
             qualified_absence = negated and after in _ATTRIBUTE
             if not denies_count and not qualified_absence:
-                add(word, "present", not negated and after not in {"חסר", "חסרה", "חסרים"})
+                add(word, "present", not negated and after not in MISSING)
             if count:
                 add(word, "count", count, denies_count)
         elif word in _ATTRIBUTE:
@@ -193,10 +197,9 @@ def _quote_options(text):
     """Index short, affirmative part phrases without rewriting source words."""
     options, context = {}, set()
     facts = _facts(_words(text))
-    missing = {"חסר", "חסרה", "חסרים"}
     for sentence in text.split("."):
         tokens = sentence.split()
-        if missing.intersection(tokens):
+        if MISSING.intersection(tokens):
             continue
         words = [_CANON.get(token, token) for token in tokens]
         for i, word in enumerate(words):

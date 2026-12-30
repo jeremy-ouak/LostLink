@@ -68,9 +68,40 @@ class SampleTests(unittest.TestCase):
         with self.assertRaises(app.Stop):
             app.decode(b'{"expected":1,"expected":2}')
 
-    def test_unverified_source_is_never_loaded(self):
-        with self.assertRaises(app.Stop):
-            app.load_engine("J09", {m: b"raise AssertionError" for m in app.MODULES})
+
+class RevisionTests(unittest.TestCase):
+    def test_new_checkout_still_reads_only_the_two_original_commits(self):
+        expected = {
+            "J09": "341b2378c7295a762471cb909b1dd279cb037bb2",
+            "J09A": "39ee32d1ba2fbde71b808ea437d0dbabbcaecd79",
+        }
+        refs = {commit + "^{commit}": commit for commit in expected.values()}
+
+        def history(command, option, arg):
+            if command == "rev-parse":
+                self.assertEqual(option, "--verify")
+                return refs[arg].encode("ascii")
+            self.assertEqual((command, option), ("cat-file", "blob"))
+            return arg.encode("ascii")
+
+        with patch.object(app, "git", side_effect=history), \
+                patch.object(app, "load_engine", side_effect=lambda name, source: source), \
+                patch.object(Path, "read_bytes", side_effect=AssertionError("checkout read")):
+            engines, commits = app.versions()
+        self.assertEqual(commits, expected)
+        for name, commit in commits.items():
+            self.assertEqual(engines[name], {
+                m: f"{commit}:backend/{m}.py".encode("ascii") for m in app.MODULES})
+
+    def test_no_fallback_when_git_resolves_another_revision(self):
+        with patch.object(app, "git", return_value=b"f"*40):
+            with self.assertRaisesRegex(app.Stop, "Identifiant Git inattendu"):
+                app.versions()
+
+    def test_content_of_both_commits_must_match_the_original_pins(self):
+        for version in ("J09", "J09A"):
+            with self.subTest(version=version), self.assertRaisesRegex(app.Stop, version):
+                app.load_engine(version, {m: b"raise AssertionError" for m in app.MODULES})
 
 
 class PredictionTests(unittest.TestCase):
